@@ -109,9 +109,11 @@ circuit-weather/
 │       └── config.js      # /api/config
 ├── docs/
 │   └── thesportsdb-data-checklist.md # TheSportsDB fields each non-F1 series needs, and how to add a series
-├── tests/              # Unit tests
+├── .github/workflows/  # CI (tests + coverage) and the security scans described below
+├── tests/              # Unit tests (vitest; thresholds in vitest.config.js)
 ├── wrangler.toml       # Cloudflare config
-├── package.json        # Node.js dependencies
+├── package.json        # Node.js dependencies (pnpm only; pnpm-lock.yaml)
+├── osv-scanner.toml    # Dependency scan allowlist (user decisions only)
 ├── README.md
 └── LICENSE
 ```
@@ -179,10 +181,10 @@ id = "4ea47e6db6454056b9cd687e1bc5e6a2"
 ### Environment
 
 - Environment variables:
-  - `MAPBOX_ACCESS_TOKEN` (optional): Required to use the primary Mapbox GL JS renderer. If omitted, the app falls back to Leaflet.js.
-  - `ENVIRONMENT` (optional): Defaults to 'production'.
+  - `MAPBOX_ACCESS_TOKEN` (optional, secret): Required to use the primary Mapbox GL JS renderer; served to the client by `/api/config`. If omitted, the app falls back to Leaflet.js.
+  - `ENVIRONMENT` (optional): Unless it is `production`, the Worker logs upstream and runtime errors to the console. Previews set it to `preview` (`[previews.vars]`).
   - `THESPORTSDB_API_KEY` (optional, secret): TheSportsDB API key for the non-F1 series schedules. Set it with `wrangler secret put THESPORTSDB_API_KEY` (or Settings → Variables and Secrets in the Cloudflare dashboard). If omitted, the public free key (`123`) is used. A premium key raises the rate limit; also raise `UPSTREAM_LIMIT_PER_MINUTE` in `src/thesportsdb.js` to match.
-  - `DEBUG` (optional): Set to 'true' to enable detailed debug logging (e.g., exposing unredacted tile proxy paths in logs) when not in production.
+  - `SCHEDULE_KV` (KV binding, in `wrangler.toml`): durable copy of each non-F1 series' season state (see `/api/schedule/{series}`). Production and previews use separate namespaces.
 - **Note:** An `.env.example` file is intentionally omitted. This project is standalone and does not intend to onboard human developers, so it doesn't require others to know how to configure or run it.
 - No build step required (vanilla JS)
 
@@ -247,7 +249,7 @@ Speed matters most on mobile at a circuit, so nothing may block the first render
    - Updates range circles
 
 8. **Language Toggle**
-   - Multi-language support (e.g., English, French, Spanish)
+   - English (NZ, UK, US), German, Spanish, French, Hungarian, Italian, Korean, Dutch, Brazilian Portuguese, Simplified Chinese and Japanese (`LANGUAGE_NAMES` in `public/src/i18n/index.js`, strings in `public/src/i18n/locales/`); each has a translated privacy policy in `public/privacy/`
    - Persists in localStorage
    - Updates UI text dynamically
 
@@ -278,7 +280,7 @@ Speed matters most on mobile at a circuit, so nothing may block the first render
 | `/api/alerts`   | Proxies LibreWXR weather alerts for `?lat=&lon=` (±2° box) with 5-minute caching and a 1-hour last-known-good copy (expired alerts dropped); output is sanitised GeoJSON |
 | `/api/track/*`  | Proxies to GitHub for GeoJSON track data with 24-hour caching                                                |
 | `/api/assets/*` | Proxies to Unpkg (Leaflet) and Mapbox CDNs for map library assets with 1-year immutable caching (strict CSP) |
-| `/api/health`   | System status check (connectivity to upstreams, version, env) with 60-second caching                         |
+| `/api/health`   | System status check (upstream connectivity and app version) with 60-second caching                           |
 | `/api/config`   | Securely provides client configuration (e.g., Mapbox token) to the frontend with 24-hour caching             |
 
 ---
