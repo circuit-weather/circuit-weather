@@ -435,14 +435,6 @@ export class CircuitWeatherApp {
         }
     }
 
-    _createErrorIconSvg(svgNS = "http://www.w3.org/2000/svg") {
-        return this.forecastRenderer.createErrorIconSvg(svgNS);
-    }
-
-    _createLoadingSpinnerSvg(svgNS = "http://www.w3.org/2000/svg") {
-        return this.forecastRenderer.createLoadingSpinnerSvg(svgNS);
-    }
-
     renderError(message) {
         return this.forecastRenderer.renderError(message);
     }
@@ -827,22 +819,6 @@ export class CircuitWeatherApp {
         });
 
         select.appendChild(fragment);
-    }
-
-    _getPageTitleAndDesc() {
-        return SeoManager.getPageTitleAndDesc(this.selectedRace, this.selectedSession);
-    }
-
-    _updateMetaTags(title, desc) {
-        SeoManager.updateMetaTags(title, desc);
-    }
-
-    _updateBreadcrumbJsonLd() {
-        SeoManager.updateBreadcrumbJsonLd(this.selectedRace, this.selectedSession, this.series);
-    }
-
-    _updateEventJsonLd(desc) {
-        SeoManager.updateEventJsonLd(this.selectedRace, this.selectedSession, desc);
     }
 
     updatePageMetadata() {
@@ -1337,34 +1313,6 @@ export class CircuitWeatherApp {
 
     _renderUnavailableForecast(weather, content, unavailable, overrideNow) {
         this.forecastRenderer.renderUnavailableForecast(weather, content, unavailable, overrideNow);
-    }
-
-    _createForecastDashboard(weather, sessionTime) {
-        return this.forecastRenderer.createForecastDashboard(weather, sessionTime, this.weatherClient);
-    }
-
-    _createMetricElement(i18nKey, valueId, valueText) {
-        return this.forecastRenderer.createMetricElement(i18nKey, valueId, valueText);
-    }
-
-    _createWindArrowSvg(rotation) {
-        return this.forecastRenderer.createWindArrowSvg(rotation);
-    }
-
-    _createWindMetricElement(wind, dir, speedUnit, dirUnit) {
-        return this.forecastRenderer.createWindMetricElement(wind, dir, speedUnit, dirUnit);
-    }
-
-    _createCurrentWeatherElement(sessionWeather, units, hourlyData) {
-        return this.forecastRenderer.createCurrentWeatherElement(sessionWeather, units, hourlyData);
-    }
-
-    _createTimelineElement(hourlyWeather, sessionTime, units) {
-        return this.forecastRenderer.createTimelineElement(hourlyWeather, sessionTime, units, this.weatherClient);
-    }
-
-    _createTimelineItemElement(hour, sessionTime, units) {
-        return this.forecastRenderer.createTimelineItemElement(hour, sessionTime, units, this.weatherClient);
     }
 
     async handleRoute({ series, round, session }) {

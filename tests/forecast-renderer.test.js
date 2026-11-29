@@ -50,10 +50,6 @@ describe('ForecastRenderer Unit Tests', () => {
         expect(renderer.createErrorIconSvg()).toBeDefined();
         expect(renderer.createLoadingSpinnerSvg()).toBeDefined();
         expect(renderer.createWindArrowSvg(180)).toBeDefined();
-
-        expect(app._createErrorIconSvg()).toBeDefined();
-        expect(app._createLoadingSpinnerSvg()).toBeDefined();
-        expect(app._createWindArrowSvg(180)).toBeDefined();
     });
 
     it('renders error state', () => {
@@ -64,9 +60,6 @@ describe('ForecastRenderer Unit Tests', () => {
     it('creates metric and wind metric elements', () => {
         expect(renderer.createMetricElement('key', 'id', 'val')).toBeDefined();
         expect(renderer.createWindMetricElement(15, 180, 'km/h', '°')).toBeDefined();
-
-        expect(app._createMetricElement('key', 'id', 'val')).toBeDefined();
-        expect(app._createWindMetricElement(15, 180, 'km/h', '°')).toBeDefined();
     });
 
     it('creates current weather and timeline elements', () => {
@@ -78,11 +71,6 @@ describe('ForecastRenderer Unit Tests', () => {
         expect(renderer.createTimelineItemElement(hourly[0], new Date(), units, mockClient)).toBeDefined();
         expect(renderer.createTimelineElement(hourly, new Date(), units, mockClient)).toBeDefined();
         expect(renderer.createForecastDashboard({ hourly, units }, new Date(), mockClient)).toBeDefined();
-
-        expect(app._createCurrentWeatherElement(sessionWeather, units, hourly)).toBeDefined();
-        expect(app._createTimelineItemElement(hourly[0], new Date(), units)).toBeDefined();
-        expect(app._createTimelineElement(hourly, new Date(), units)).toBeDefined();
-        expect(app._createForecastDashboard({ hourly, units }, new Date())).toBeDefined();
     });
 
     describe('rain verdict', () => {

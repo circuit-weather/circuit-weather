@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { i18n, LANGUAGE_NAMES } from '../public/src/i18n/index.js';
 import { LanguageManager } from '../public/src/ui/LanguageManager.js';
 

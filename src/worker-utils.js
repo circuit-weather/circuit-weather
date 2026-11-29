@@ -55,9 +55,6 @@ export const API_SECURITY_HEADERS = {
   'X-Robots-Tag': 'noindex', // Prevent search engines from indexing API responses
 };
 
-// Bolt Optimization: Pre-compute entries to avoid Object.entries() allocation on every request
-export const API_SECURITY_HEADERS_ENTRIES = Object.entries(API_SECURITY_HEADERS);
-
 
 /**
  * Helper to determine allowed CORS origin

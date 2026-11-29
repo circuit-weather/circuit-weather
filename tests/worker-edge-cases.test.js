@@ -14,11 +14,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * previously-untested error paths and edge cases.
  */
 
-// Import worker-utils for helper mocking
-import {
-    getAllowedOrigin,
-} from '../src/worker-utils.js';
-
 // Import the worker default export
 import workerModule from '../src/worker.js';
 
