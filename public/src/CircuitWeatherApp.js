@@ -794,12 +794,17 @@ export class CircuitWeatherApp {
 
         const now = new Date();
         let nextFound = false;
+        // One formatter for every round: toLocaleDateString with options builds a new one per call
+        const dateFormatter = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
 
         this.races.forEach(race => {
             const option = document.createElement('option');
             option.value = race.round;
             const date = new Date(race.date);
-            const dateStr = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+            // An invalid date makes format() throw where toLocaleDateString gives "Invalid Date"
+            const dateStr = Number.isNaN(date.getTime())
+                ? date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+                : dateFormatter.format(date);
 
             const status = roundStatus(race, this.series, now);
             let isNext = false;
