@@ -2120,7 +2120,7 @@ describe('CircuitWeatherApp Pure Methods', () => {
             await app.init();
 
             // Assert
-            expect(renderErrorSpy).toHaveBeenCalledWith('Failed to initialize application.');
+            expect(renderErrorSpy).toHaveBeenCalledWith(i18n.t('errors.initFailed'));
             expect(app.showLoading).toHaveBeenCalledWith(false);
             // The schedule was requested alongside the map, so its failure lands too
             await vi.waitFor(() => expect(consoleSpy).toHaveBeenCalledWith('Schedule load failed:', error));
