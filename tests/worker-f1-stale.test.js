@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import worker from "../src/worker.js";
+import { isKvSchedulePath } from "../src/handlers/f1.js";
 
 // --- Mocks ---
 
@@ -146,6 +147,137 @@ describe("Worker F1 API stale fallback", () => {
 
     expect(res.status).toBe(429);
     expect(res.headers.get("X-Cache")).toBe("ERROR-CACHED");
+  });
+
+  describe("shared KV copy", () => {
+    let kvStore;
+    const KV_KEY = "f1/current.json";
+
+    beforeEach(() => {
+      kvStore = new Map();
+      env.SCHEDULE_KV = {
+        getWithMetadata: vi.fn(async (key) => {
+          const entry = kvStore.get(key);
+          return entry ? { value: entry.value, metadata: entry.metadata } : { value: null, metadata: null };
+        }),
+        put: vi.fn(async (key, value, options) => {
+          kvStore.set(key, { value, metadata: options?.metadata, options });
+        }),
+      };
+    });
+
+    it("saves a successful schedule to KV with a 30-day expiry", async () => {
+      mockFetch.mockResolvedValueOnce(jsonResponse(SCHEDULE_BODY));
+
+      await fetchSchedule();
+
+      const entry = kvStore.get(KV_KEY);
+      expect(entry.value).toBe(SCHEDULE_BODY);
+      expect(entry.options.expirationTtl).toBe(2592000);
+      expect(entry.metadata.savedAt).toBeGreaterThan(0);
+    });
+
+    it("doesn't rewrite an unchanged schedule saved within the week", async () => {
+      kvStore.set(KV_KEY, { value: SCHEDULE_BODY, metadata: { savedAt: Date.now() - 60000 } });
+      mockFetch.mockResolvedValueOnce(jsonResponse(SCHEDULE_BODY));
+
+      await fetchSchedule();
+
+      expect(env.SCHEDULE_KV.put).not.toHaveBeenCalled();
+    });
+
+    it("rewrites a schedule that changed, or a copy over a week old", async () => {
+      kvStore.set(KV_KEY, { value: "{\"old\":1}", metadata: { savedAt: Date.now() } });
+      mockFetch.mockResolvedValueOnce(jsonResponse(SCHEDULE_BODY));
+      await fetchSchedule();
+      expect(kvStore.get(KV_KEY).value).toBe(SCHEDULE_BODY);
+
+      cacheStore.clear();
+      pending = [];
+      kvStore.set(KV_KEY, { value: SCHEDULE_BODY, metadata: { savedAt: Date.now() - 8 * 86400000 } });
+      mockFetch.mockResolvedValueOnce(jsonResponse(SCHEDULE_BODY));
+      await fetchSchedule();
+      expect(env.SCHEDULE_KV.put).toHaveBeenCalledTimes(2);
+    });
+
+    it("serves the KV copy when Jolpica fails and this data centre has none", async () => {
+      kvStore.set(KV_KEY, { value: SCHEDULE_BODY, metadata: { savedAt: 1 } });
+      mockFetch.mockResolvedValueOnce(jsonResponse("{}", 429));
+
+      const res = await fetchSchedule();
+
+      expect(res.status).toBe(200);
+      expect(res.headers.get("X-Cache")).toBe("STALE");
+      expect(res.headers.get("X-Upstream-Status")).toBe("429");
+      expect(res.headers.get("Content-Type")).toBe("application/json");
+      expect(await res.text()).toBe(SCHEDULE_BODY);
+      // Copied into this data centre's cache, so KV isn't read on every failure
+      const local = cacheStore.get(STALE_URL);
+      expect(local.headers.get("Cache-Control")).toBe("public, max-age=2592000");
+      expect(await local.text()).toBe(SCHEDULE_BODY);
+      expect(cacheStore.get(SCHEDULE_URL).headers.get("Cache-Control")).toBe("public, max-age=300");
+    });
+
+    it("serves the KV copy when the Jolpica fetch throws", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      kvStore.set(KV_KEY, { value: SCHEDULE_BODY, metadata: { savedAt: 1 } });
+      mockFetch.mockRejectedValueOnce(new Error("timeout"));
+
+      const res = await fetchSchedule();
+
+      expect(res.status).toBe(200);
+      expect(await res.text()).toBe(SCHEDULE_BODY);
+    });
+
+    it("prefers this data centre's cached copy over KV", async () => {
+      cacheStore.set(STALE_URL, jsonResponse(SCHEDULE_BODY));
+      mockFetch.mockResolvedValueOnce(jsonResponse("{}", 429));
+
+      await fetchSchedule();
+
+      expect(env.SCHEDULE_KV.getWithMetadata).not.toHaveBeenCalled();
+    });
+
+    it("returns the error when KV fails or is empty", async () => {
+      env.SCHEDULE_KV.getWithMetadata.mockRejectedValueOnce(new Error("kv down"));
+      mockFetch.mockResolvedValueOnce(jsonResponse("{}", 429));
+      expect((await fetchSchedule()).status).toBe(429);
+
+      cacheStore.clear();
+      pending = [];
+      mockFetch.mockResolvedValueOnce(jsonResponse("{}", 503));
+      expect((await fetchSchedule()).status).toBe(503);
+    });
+
+    it("still serves a success when the KV write fails", async () => {
+      env.SCHEDULE_KV.put.mockRejectedValueOnce(new Error("kv down"));
+      mockFetch.mockResolvedValueOnce(jsonResponse(SCHEDULE_BODY));
+
+      const res = await fetchSchedule();
+
+      expect(res.status).toBe(200);
+      expect(await res.text()).toBe(SCHEDULE_BODY);
+    });
+
+    it("keeps paths other than season schedules out of KV", async () => {
+      mockFetch.mockResolvedValueOnce(jsonResponse(SCHEDULE_BODY));
+      const res = await worker.fetch(createRequest("/api/f1/current/drivers.json"), env, ctx);
+      await Promise.all(pending);
+
+      expect(res.status).toBe(200);
+      expect(env.SCHEDULE_KV.put).not.toHaveBeenCalled();
+    });
+
+    it("limits KV to current.json and seasons within a year of now", () => {
+      const now = Date.UTC(2026, 10, 29);
+      expect(isKvSchedulePath("current.json", now)).toBe(true);
+      expect(isKvSchedulePath("2025.json", now)).toBe(true);
+      expect(isKvSchedulePath("2026.json", now)).toBe(true);
+      expect(isKvSchedulePath("2027.json", now)).toBe(true);
+      expect(isKvSchedulePath("2028.json", now)).toBe(false);
+      expect(isKvSchedulePath("1999.json", now)).toBe(false);
+      expect(isKvSchedulePath("current/drivers.json", now)).toBe(false);
+    });
   });
 
   describe("health check", () => {
