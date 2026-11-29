@@ -155,9 +155,11 @@ class I18n {
     }
 
     t(key, params = {}) {
-        const current = getByPath(TRANSLATIONS[this.locale], key);
-        const fallback = getByPath(TRANSLATIONS['en-NZ'], key) ?? getByPath(TRANSLATIONS.en, key);
-        const value = current !== undefined ? current : fallback;
+        // English is only looked up when the locale lacks the key
+        let value = getByPath(TRANSLATIONS[this.locale], key);
+        if (value === undefined) {
+            value = getByPath(TRANSLATIONS['en-NZ'], key) ?? getByPath(TRANSLATIONS.en, key);
+        }
         if (value === undefined) return key;
         return interpolate(value, params);
     }

@@ -8,6 +8,18 @@ const VERDICT_KEYS = Object.freeze({
     likely: 'forecast.verdictLikely',
 });
 
+// Building an Intl.DateTimeFormat is far slower than formatting with one, and
+// the timeline formats a time per row: keep one per locale
+let hourFormatter = null;
+let hourFormatterLocale = null;
+function getHourFormatter() {
+    if (!hourFormatter || hourFormatterLocale !== i18n.locale) {
+        hourFormatter = new Intl.DateTimeFormat(i18n.locale, { hour: 'numeric', minute: '2-digit' });
+        hourFormatterLocale = i18n.locale;
+    }
+    return hourFormatter;
+}
+
 /**
  * ForecastRenderer is responsible for constructing DOM elements for weather forecast displays,
  * error states, loading skeletons, and weather metrics.
@@ -246,7 +258,7 @@ export class ForecastRenderer {
     timelineLabel(time, nowMs) {
         const startMs = time * 1000;
         if (nowMs >= startMs && nowMs < startMs + 3600000) return i18n.t('forecast.now');
-        return new Intl.DateTimeFormat(i18n.locale, { hour: 'numeric', minute: '2-digit' }).format(new Date(startMs));
+        return getHourFormatter().format(new Date(startMs));
     }
 
     createTimelineItemElement(hour, sessionTime, units, weatherClient, nowMs = Date.now()) {
@@ -342,7 +354,7 @@ export class ForecastRenderer {
         const verdict = getSessionRainVerdict(hourly, sessionTime, endMs, nowMs);
         if (!verdict) return null;
 
-        const format = new Intl.DateTimeFormat(i18n.locale, { hour: 'numeric', minute: '2-digit' });
+        const format = getHourFormatter();
         return {
             level: verdict.level,
             text: i18n.t(VERDICT_KEYS[verdict.level], {
