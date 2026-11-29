@@ -177,7 +177,7 @@ export const ptBR = {
     connectionFailed: "Falha de conexão",
     retryConnection: "Tentar novamente a conexão",
     retryingConnection: "Tentando conectar novamente",
-    initFailed: "Falha ao iniciar a aplicativo.",
+    initFailed: "Falha ao iniciar o aplicativo.",
     scheduleUnavailable:
       "Não foi possível carregar o calendário de F1. A fonte de dados (api.jolpi.ca) está indisponível no momento. Por favor, tente novamente mais tarde.",
     scheduleAllUnavailable:

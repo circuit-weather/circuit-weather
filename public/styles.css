@@ -335,6 +335,14 @@ body {
     transition: background var(--transition-fast), border-color var(--transition-fast);
 }
 
+.pref-switch::before {
+    /* Invisible hit area: grows the small switch's touch target into the
+       gap around it (switch rows sit 30px apart on phones, so no overlap) */
+    content: '';
+    position: absolute;
+    inset: -4px -6px;
+}
+
 .pref-switch::after {
     content: '';
     position: absolute;
@@ -890,6 +898,12 @@ body {
     opacity: 1;
     visibility: visible;
     transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .language-menu {
+        transform: none;
+    }
 }
 
 .language-item {
@@ -1563,6 +1577,13 @@ body {
         transition: transform 300ms ease, visibility 0s 0s;
     }
 
+    @media (prefers-reduced-motion: reduce) {
+        .sidebar,
+        .sidebar.sidebar--open {
+            transition: none;
+        }
+    }
+
     /* Show sidebar toggle button */
     .sidebar-toggle {
         display: grid;
@@ -1662,6 +1683,18 @@ body {
     .theme-toggle svg {
         width: 0.875rem;
         height: 0.875rem;
+    }
+
+    /* The map header's theme toggle sits beside the 40px menu button, so keep
+       it the same size: a comfortable touch target rather than the compact one */
+    .mobile-theme-toggle {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .mobile-theme-toggle svg {
+        width: 1.125rem;
+        height: 1.125rem;
     }
 
     /* Compact sidebar content */
@@ -2210,6 +2243,12 @@ body {
     background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .privacy-modal {
+        animation: none;
+    }
 }
 
 @keyframes modalSlideIn {

@@ -175,7 +175,7 @@ export const en = {
     connectionFailed: "Connection Failed",
     retryConnection: "Retry connection",
     retryingConnection: "Retrying connection",
-    initFailed: "Failed to initialize application.",
+    initFailed: "Failed to initialise application.",
     scheduleUnavailable:
       "The F1 race schedule could not be loaded. The data source (api.jolpi.ca) is currently unavailable — please try again later.",
     scheduleAllUnavailable:

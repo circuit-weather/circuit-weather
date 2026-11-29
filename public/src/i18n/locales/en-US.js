@@ -10,4 +10,8 @@ export const enUS = {
     ...en.map,
     recenterOnCircuit: "Recenter on circuit",
   },
+  errors: {
+    ...en.errors,
+    initFailed: "Failed to initialize application.",
+  },
 };
