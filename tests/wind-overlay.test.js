@@ -467,6 +467,60 @@ describe('WindOverlay', async () => {
             expect(overlay.particles[0].age).toBeLessThan(CONFIG.WIND_FIELD_PARTICLE_LIFE);
         });
 
+        it('reuses each particle\'s last end point while the view is unchanged', () => {
+            const map = createMockMap({ zoom: 10 });
+            const overlay = new WindOverlay(map);
+            overlay.setField(sampleField);
+            overlay.setEnabled(true);
+            // Keep every particle alive and in bounds for these frames
+            for (const p of overlay.particles) {
+                p.age = 0;
+                p.lat = 15;
+                p.lon = 35;
+            }
+            const count = overlay.particles.length;
+            const ctx = overlay.ctx;
+
+            map.project.mockClear();
+            overlay._frame(1016);
+            expect(map.project).toHaveBeenCalledTimes(2 * count);
+
+            const ends = overlay.particles.map(p => p.pt);
+            map.project.mockClear();
+            ctx.moveTo.mockClear();
+            overlay._frame(1032);
+            expect(map.project).toHaveBeenCalledTimes(count);
+            // Each segment starts where the last frame's ended
+            ends.forEach((pt, i) => {
+                expect(ctx.moveTo.mock.calls[i]).toEqual([pt.x, pt.y]);
+            });
+
+            // A resize may move every point, so both ends are projected again
+            overlay._resize();
+            map.project.mockClear();
+            overlay._frame(1048);
+            expect(map.project).toHaveBeenCalledTimes(2 * count);
+        });
+
+        it('projects both ends again after a pan or zoom', () => {
+            const map = createMockMap({ zoom: 10 });
+            const overlay = new WindOverlay(map);
+            overlay.setField(sampleField);
+            overlay.setEnabled(true);
+            for (const p of overlay.particles) {
+                p.age = 0;
+                p.lat = 15;
+                p.lon = 35;
+            }
+            overlay._frame(1016);
+
+            map._triggerMapEvent('movestart');
+            map._triggerMapEvent('moveend');
+            map.project.mockClear();
+            overlay._frame(1032);
+            expect(map.project).toHaveBeenCalledTimes(2 * overlay.particles.length);
+        });
+
         it('handles null projection points in _frame', () => {
             const map = createMockMap({ zoom: 10 });
             map.project.mockReturnValue(null);

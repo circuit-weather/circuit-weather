@@ -325,6 +325,78 @@ describe('WeatherClient', () => {
             expect(result.available).toBe(true);
         });
 
+        describe('sharing one request between cache keys', () => {
+            const hourlyAround = (sessionTime) => {
+                const start = Math.floor(sessionTime.getTime() / 3600000) * 3600 - 3600;
+                const time = Array.from({ length: 8 }, (_, i) => start + i * 3600);
+                const fill = (value) => time.map(() => value);
+                return {
+                    time,
+                    temperature_2m: fill(20),
+                    relative_humidity_2m: fill(50),
+                    precipitation_probability: fill(10),
+                    wind_speed_10m: fill(5),
+                    wind_direction_10m: fill(90),
+                    weather_code: fill(1),
+                };
+            };
+
+            it('sends one request for live weather and a session at the same circuit', async () => {
+                const now = new Date(Date.now());
+                const sessionTime = new Date(Date.now() + 3 * 3600000);
+                mockFetch.mockResolvedValue(makeMockResponse(hourlyAround(now), { temperature_2m: 21 }));
+
+                const [live, session] = await Promise.all([
+                    client.getForecast(50.12, 14.99, now),
+                    client.getForecast(50.12, 14.99, sessionTime),
+                ]);
+
+                expect(mockFetch).toHaveBeenCalledOnce();
+                expect(live.available).toBe(true);
+                expect(session.available).toBe(true);
+                expect(live.current).toEqual({ temperature_2m: 21 });
+                // Each call still filters the hours for its own time
+                expect(live.hourly[0].time).toBeLessThan(session.hourly[0].time);
+            });
+
+            it('fetches again once the shared request is a minute old', async () => {
+                const sessionTime = new Date(Date.now() + 3600000);
+                mockFetch.mockResolvedValue(makeMockResponse(hourlyAround(sessionTime)));
+
+                await client.getForecast(50.12, 14.99, sessionTime);
+                vi.advanceTimersByTime(59999);
+                await client.getForecast(50.12, 14.99, new Date(sessionTime.getTime() + 60000));
+                expect(mockFetch).toHaveBeenCalledOnce();
+
+                vi.advanceTimersByTime(1);
+                await client.getForecast(50.12, 14.99, new Date(sessionTime.getTime() + 120000));
+                expect(mockFetch).toHaveBeenCalledTimes(2);
+            });
+
+            it('does not share requests for different coordinates', async () => {
+                const sessionTime = new Date(Date.now() + 3600000);
+                mockFetch.mockResolvedValue(makeMockResponse(hourlyAround(sessionTime)));
+
+                await client.getForecast(50.12, 14.99, sessionTime);
+                await client.getForecast(26.03, 50.51, sessionTime);
+                expect(mockFetch).toHaveBeenCalledTimes(2);
+            });
+
+            it('does not share a failed request with later calls', async () => {
+                vi.spyOn(console, 'error').mockImplementation(() => {});
+                const sessionTime = new Date(Date.now() + 3600000);
+                mockFetch.mockResolvedValueOnce({ ok: false, status: 500 });
+                mockFetch.mockResolvedValueOnce(makeMockResponse(hourlyAround(sessionTime)));
+
+                const failed = await client.getForecast(50.12, 14.99, sessionTime);
+                expect(failed.available).toBe(false);
+
+                const retried = await client.getForecast(50.12, 14.99, sessionTime);
+                expect(retried.available).toBe(true);
+                expect(mockFetch).toHaveBeenCalledTimes(2);
+            });
+        });
+
         it('returns error result when fetch fails', async () => {
             const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
             const sessionTime = new Date(Date.now() + 1 * 24 * 60 * 60 * 1000);
