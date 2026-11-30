@@ -2,11 +2,16 @@ import { CONFIG } from '../config.js';
 import { i18n } from '../i18n/index.js';
 import { windToVector } from '../utils/wind.js';
 
+// How long a forecast request is shared with other calls for the same URL
+const FETCH_SHARE_MS = 60 * 1000;
+
 export class WeatherClient {
     constructor() {
         this.baseUrl = CONFIG.weatherApi;
         this.cache = new Map();
         this.windFieldCache = new Map();
+        // Forecast requests by URL, shared for a minute (see fetchShared)
+        this.recentFetches = new Map();
         this.maxCacheSize = CONFIG.WEATHER_CACHE_MAX_ENTRIES;
         this.cacheTTL = CONFIG.SESSION_FORECAST_REFRESH_INTERVAL_MS;
     }
@@ -142,7 +147,7 @@ export class WeatherClient {
                 });
                 const url = `${this.baseUrl}?${params.toString()}`;
 
-                data = await this.fetchForecastData(url);
+                data = await this.fetchShared(url);
                 this.cache.set(cacheKey, { timestamp: Date.now(), data });
 
                 if (this.cache.size > this.maxCacheSize) {
@@ -168,6 +173,32 @@ export class WeatherClient {
             console.error('Weather fetch failed:', error);
             return { available: false, reason: 'error' };
         }
+    }
+
+    /**
+     * The request URL depends only on the coordinates, but the cache key also
+     * holds the session (or live-weather bucket) time, so the live widget and
+     * the session forecast for one circuit, or sessions picked one after
+     * another in a round, would each send the same Open-Meteo request at
+     * nearly the same moment (twice on every page load). A request for a URL
+     * started within the last minute is shared instead, so the data is the
+     * same up to a minute's difference while Open-Meteo gets one request.
+     * A failed request is not shared with later calls.
+     */
+    fetchShared(url) {
+        const now = Date.now();
+        for (const [key, entry] of this.recentFetches) {
+            if (now - entry.startedAt >= FETCH_SHARE_MS) this.recentFetches.delete(key);
+        }
+        const recent = this.recentFetches.get(url);
+        if (recent) return recent.promise;
+
+        const entry = { startedAt: now, promise: this.fetchForecastData(url) };
+        this.recentFetches.set(url, entry);
+        entry.promise.catch(() => {
+            if (this.recentFetches.get(url) === entry) this.recentFetches.delete(url);
+        });
+        return entry.promise;
     }
 
     /**

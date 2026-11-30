@@ -32,6 +32,10 @@ export class WindOverlay {
         this.enabled = SafeStorage.getItem('windOverlay') === 'true';
         this._interacting = false;
         this._zoomSuppressed = false;
+        // Bumped whenever the map's projection may have changed (resize, or a
+        // restart after a pan/zoom), so screen points saved by _frame are reused
+        // only while the view is unchanged
+        this._viewGen = 0;
 
         this.container = (map && typeof map.getContainer === 'function') ? map.getContainer() : null;
         this.canvas = (typeof document !== 'undefined' && document.createElement)
@@ -191,6 +195,7 @@ export class WindOverlay {
         if (!this.canvas || !this.container || !this.container.getBoundingClientRect) return;
         const rect = this.container.getBoundingClientRect();
         const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 1;
+        this._viewGen++;
         this.width = rect.width;
         this.height = rect.height;
         this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
@@ -218,6 +223,9 @@ export class WindOverlay {
             lat: f.minLat + Math.random() * (f.maxLat - f.minLat),
             lon: f.minLon + Math.random() * (f.maxLon - f.minLon),
             age: randomAge ? Math.random() * CONFIG.WIND_FIELD_PARTICLE_LIFE : 0,
+            // Screen point of (lat, lon), saved by _frame for the next frame
+            pt: null,
+            ptGen: -1,
         };
     }
 
@@ -254,6 +262,7 @@ export class WindOverlay {
     _start() {
         if (this.rafId || !this.ctx || !this.enabled || !this.field || this._interacting || this._zoomSuppressed) return;
         if (typeof requestAnimationFrame !== 'function') return;
+        this._viewGen++;
         this.lastTime = (typeof performance !== 'undefined' ? performance.now() : Date.now());
         const loop = (now) => {
             this._frame(now);
@@ -293,11 +302,15 @@ export class WindOverlay {
 
         const f = this.field;
         const gain = CONFIG.WIND_FIELD_SPEED_GAIN;
+        const viewGen = this._viewGen;
         for (const p of this.particles) {
             const { u, v } = sampleWindField(f, p.lat, p.lon);
             const { dLat, dLon } = windDisplacement(p.lat, u, v, dt, gain);
 
-            const from = this._project(p.lat, p.lon);
+            // The last frame's end point is this one's start: the view can't have
+            // moved in between (a pan, zoom or resize restarts the animation and
+            // bumps _viewGen), so only one projection per particle per frame
+            const from = p.ptGen === viewGen && p.pt ? p.pt : this._project(p.lat, p.lon);
             p.lat += dLat;
             p.lon += dLon;
             p.age += dt;
@@ -308,6 +321,8 @@ export class WindOverlay {
             }
 
             const to = this._project(p.lat, p.lon);
+            p.pt = to;
+            p.ptGen = viewGen;
             if (from && to) {
                 ctx.moveTo(from.x, from.y);
                 ctx.lineTo(to.x, to.y);
