@@ -54,7 +54,10 @@
     /* Mobile Layout Offsets (Programmatically updated) */
     --mobile-top-offset: 52px;
     --mobile-radar-offset: 44px;
-    --mobile-controls-offset: 110px;
+    /* Fallback, also used at 769-1024px where the JS doesn't measure: radar
+       offset (44px) + radar controls (75px) + 8px gap, so the countdown and
+       zoom buttons sit above the radar controls instead of overlapping them */
+    --mobile-controls-offset: 127px;
 }
 
 /* Dark Mode */
@@ -1005,14 +1008,14 @@ body {
     top: auto;
     left: auto;
     right: 20px;
-    bottom: 28px;
+    bottom: 36px; /* Level with the countdown and radar controls */
 }
 
 /* Mapbox custom zoom control — same position as Leaflet zoom control */
 .mapbox-zoom-control {
     position: absolute;
     right: 20px;
-    bottom: 28px;
+    bottom: 36px;
     z-index: 2;
 }
 
@@ -1077,6 +1080,17 @@ body {
     outline: 2px solid var(--color-primary) !important;
     outline-offset: 2px;
     z-index: 10;
+}
+
+/* Leaflet (fallback map) attribution: follow the dark theme instead of
+   Leaflet's default light grey bar */
+[data-theme="dark"] .leaflet-container .leaflet-control-attribution {
+    background: rgba(15, 23, 42, 0.8);
+    color: var(--color-text-secondary);
+}
+
+[data-theme="dark"] .leaflet-container .leaflet-control-attribution a {
+    color: var(--color-forecast-text);
 }
 
 /* Range Circle Labels */
