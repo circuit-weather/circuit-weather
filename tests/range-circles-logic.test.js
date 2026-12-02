@@ -100,17 +100,6 @@ vi.stubGlobal('navigator', {
 });
 
 
-// Mock SafeStorage
-vi.mock('../public/src/utils/storage.js', () => ({
-    SafeStorage: {
-        getItem: vi.fn(),
-        setItem: vi.fn(),
-    }
-}));
-
-import { RangeCircles } from '../public/src/map/RangeCircles.js';
-import { SafeStorage } from '../public/src/utils/storage.js';
-
 describe('RangeCircles Logic', () => {
     let rangeCircles;
 
