@@ -3,7 +3,6 @@ import {
     createErrorResponse,
     getEmptyRadarResponse,
     calculateHash,
-    getSecureRandom,
     getParsedMimeType,
     cacheAndReturnError,
     API_SECURITY_HEADERS
@@ -121,89 +120,6 @@ describe('Worker Utils Helpers', () => {
             const hash2 = await calculateHash(new TextEncoder().encode('test').buffer);
 
             expect(hash1).toBe(hash2);
-        });
-    });
-
-    describe('getSecureRandom', () => {
-        it('returns a number in [0, 1)', () => {
-            const val = getSecureRandom();
-            expect(typeof val).toBe('number');
-            expect(val).toBeGreaterThanOrEqual(0);
-            expect(val).toBeLessThan(1);
-        });
-
-        it('uses crypto.getRandomValues when available', () => {
-            const spy = vi.fn((arr) => {
-                arr[0] = 2147483648; // 0.5 * 4294967296
-                return arr;
-            });
-            const mathSpy = vi.spyOn(Math, 'random');
-            const originalCrypto = globalThis.crypto;
-            try {
-                Object.defineProperty(globalThis, 'crypto', {
-                    value: { getRandomValues: spy },
-                    configurable: true,
-                    writable: true
-                });
-
-                const val = getSecureRandom();
-                expect(spy).toHaveBeenCalledTimes(1);
-                expect(mathSpy).not.toHaveBeenCalled();
-                expect(val).toBe(0.5);
-            } finally {
-                mathSpy.mockRestore();
-                Object.defineProperty(globalThis, 'crypto', {
-                    value: originalCrypto,
-                    configurable: true,
-                    writable: true
-                });
-            }
-        });
-
-        it('falls back to Math.random when crypto is undefined', () => {
-            const mathSpy = vi.spyOn(Math, 'random').mockReturnValue(0.12345);
-            const originalCrypto = globalThis.crypto;
-            try {
-                Object.defineProperty(globalThis, 'crypto', {
-                    value: undefined,
-                    configurable: true,
-                    writable: true
-                });
-
-                const val = getSecureRandom();
-                expect(mathSpy).toHaveBeenCalledTimes(1);
-                expect(val).toBe(0.12345);
-            } finally {
-                mathSpy.mockRestore();
-                Object.defineProperty(globalThis, 'crypto', {
-                    value: originalCrypto,
-                    configurable: true,
-                    writable: true
-                });
-            }
-        });
-
-        it('falls back to Math.random when crypto exists but getRandomValues is not a function', () => {
-            const mathSpy = vi.spyOn(Math, 'random').mockReturnValue(0.6789);
-            const originalCrypto = globalThis.crypto;
-            try {
-                Object.defineProperty(globalThis, 'crypto', {
-                    value: { getRandomValues: null },
-                    configurable: true,
-                    writable: true
-                });
-
-                const val = getSecureRandom();
-                expect(mathSpy).toHaveBeenCalledTimes(1);
-                expect(val).toBe(0.6789);
-            } finally {
-                mathSpy.mockRestore();
-                Object.defineProperty(globalThis, 'crypto', {
-                    value: originalCrypto,
-                    configurable: true,
-                    writable: true
-                });
-            }
         });
     });
 

@@ -16,8 +16,6 @@ const createRequest = (path, headers = {}) => new Request(`https://circuit-weath
   headers: { 'Sec-Fetch-Site': 'same-origin', ...headers },
 });
 
-const png = () => new Response(new ArrayBuffer(8), { status: 200, headers: { 'Content-Type': 'image/png' } });
-
 describe('Worker LibreWXR routes', () => {
   let mockFetch;
   let env;
