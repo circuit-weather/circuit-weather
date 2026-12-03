@@ -1,6 +1,6 @@
 # Privacybeleid
 
-**Laatst bijgewerkt:** november 2026
+**Laatst bijgewerkt:** december 2026
 
 **Let op:** Deze vertaling is automatisch gegenereerd. Bij verschillen is de Engelse versie doorslaggevend.
 
@@ -113,6 +113,7 @@ Voorkeursinstellingen worden lokaal in uw browser opgeslagen:
 - **weatherAlerts:** `true` of `false` (onthoudt of weerswaarschuwingen worden getoond)
 - **f1_schedule_cache:** cachet de F1-schemagegevens (7 dagen cache)
 - **series_schedule_cache:** cachet de schemagegevens van alle klassen behalve de Formule 1 (7 dagen cache; 5 minuten zolang het schema nog wordt geladen)
+- **mapContextReloadAt:** opgeslagen in de sessieopslag (sessionStorage), die wordt gewist wanneer je het tabblad sluit. Houdt bij wanneer de kaart de pagina voor het laatst opnieuw heeft geladen na het verlies van de grafische context, zodat dit hoogstens eens per minuut gebeurt
 
 Deze gegevens blijven op uw apparaat en worden niet naar onze servers verzonden.
 

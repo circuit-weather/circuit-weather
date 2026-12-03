@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-**Dernière mise à jour :** Novembre 2026
+**Dernière mise à jour :** Décembre 2026
 
 **Avis :** Cette traduction a été générée automatiquement. En cas de divergence, la version anglaise fait foi.
 
@@ -113,6 +113,7 @@ Les préférences sont stockées localement dans le navigateur :
 - **weatherAlerts:** `true` ou `false` (mémorise si les alertes météo sont affichées)
 - **f1_schedule_cache:** met en cache les données du calendrier de la F1 (cache de 7 jours)
 - **series_schedule_cache:** met en cache les données du calendrier de toutes les séries hors Formule 1 (cache de 7 jours ; 5 minutes tant que le calendrier est en cours de chargement)
+- **mapContextReloadAt:** stocké dans le stockage de session (sessionStorage), effacé à la fermeture de l'onglet. Enregistre quand la carte a rechargé la page pour la dernière fois après la perte de son contexte graphique, afin qu'elle ne le fasse qu'une fois par minute au plus
 
 Ces données restent sur votre appareil et ne sont pas envoyées à nos serveurs.
 

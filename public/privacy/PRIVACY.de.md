@@ -1,6 +1,6 @@
 # Datenschutzerklärung
 
-**Zuletzt aktualisiert:** November 2026
+**Zuletzt aktualisiert:** Dezember 2026
 
 **Hinweis:** Diese Übersetzung wurde maschinell erstellt. Bei Abweichungen ist die englische Fassung maßgeblich.
 
@@ -113,6 +113,7 @@ Lokale Einstellungen im Browser:
 - **weatherAlerts:** `true` oder `false` (speichert, ob Wetterwarnungen angezeigt werden)
 - **f1_schedule_cache:** speichert die F1-Kalenderdaten zwischen (7-Tage-Cache)
 - **series_schedule_cache:** speichert die Kalenderdaten aller Serien außer der Formel 1 zwischen (7-Tage-Cache; 5 Minuten, solange der Kalender noch geladen wird)
+- **mapContextReloadAt:** im Sitzungsspeicher (sessionStorage), der beim Schließen des Tabs gelöscht wird. Speichert, wann die Karte die Seite zuletzt neu geladen hat, nachdem ihr Grafikkontext verloren ging, damit dies höchstens einmal pro Minute geschieht
 
 Diese Daten verbleiben auf Ihrem Gerät und werden nicht an unsere Server gesendet.
 

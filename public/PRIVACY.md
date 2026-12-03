@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated:** November 2026
+**Last updated:** December 2026
 
 ## Overview
 
@@ -114,6 +114,7 @@ The application stores preference settings locally in your browser to remember y
 - **weatherAlerts:** `true` or `false` (remembers if weather warnings are shown)
 - **f1_schedule_cache:** caches the F1 schedule data (7-day cache)
 - **series_schedule_cache:** caches the schedule data for every series other than Formula 1 (7-day cache; 5 minutes while the schedule is still loading)
+- **mapContextReloadAt:** stored in session storage, which is cleared when you close the tab. Records when the map last reloaded the page after losing its graphics context, so it does so at most once a minute
 
 This data resides solely on your device and is never transmitted to our servers.
 

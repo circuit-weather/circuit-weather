@@ -1,6 +1,6 @@
 # Informativa sulla privacy
 
-**Ultimo aggiornamento:** Novembre 2026
+**Ultimo aggiornamento:** Dicembre 2026
 
 **Avviso:** Questa traduzione è stata generata automaticamente. In caso di discrepanze, prevale la versione inglese.
 
@@ -113,6 +113,7 @@ Preferenze salvate localmente nel browser:
 - **weatherAlerts:** `true` o `false` (ricorda se le allerte meteo sono visibili)
 - **f1_schedule_cache:** memorizza i dati del calendario F1 (cache di 7 giorni)
 - **series_schedule_cache:** memorizza i dati del calendario di tutte le serie tranne la Formula 1 (cache di 7 giorni; 5 minuti mentre il calendario è ancora in caricamento)
+- **mapContextReloadAt:** salvato nell'archiviazione di sessione (sessionStorage), che viene cancellata alla chiusura della scheda. Registra quando la mappa ha ricaricato la pagina l'ultima volta dopo aver perso il contesto grafico, in modo che lo faccia al massimo una volta al minuto
 
 Questi dati restano sul tuo dispositivo e non vengono inviati ai nostri server.
 

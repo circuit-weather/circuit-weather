@@ -9,7 +9,7 @@ Live site: **https://circuit-weather.racing**
 
 Circuit Weather is a weather radar for motorsport fans. It shows live rain radar over the circuit for every round of the Formula 1 calendar, so you can see what the weather is doing during a race weekend.
 
-This web app is completely and unashamedly vibe coded, previously using Google Antigravity, Google Jules and OpenCode, and now using Claude code. The site is an exploration of what these tools can do, built entirely for fun.
+This web app is completely and unashamedly vibe coded, previously using Google Antigravity, Google Jules and OpenCode, and now using Claude Code. The site is an exploration of what these tools can do, built entirely for fun.
 
 ## What it does
 
@@ -22,6 +22,7 @@ Features:
 - **Weather warnings:** official severe weather warnings near the circuit, on the map and in the sidebar.
 - **Extra radar layers:** storm motion arrows, storm cells, lightning, satellite clouds and alternative radar colour schemes.
 - **Forecast:** hourly temperature, rain chance and wind for the hours the session runs.
+- **Current conditions:** temperature, rain chance, humidity and wind at the circuit, shown on the map.
 - **Wind overlay:** animated wind flow particles over the map.
 - **Schedules:** every round and session of the current season for each series, with start times in your time zone and a countdown to the selected session.
 - **Auto-advance:** optionally moves on to the next session, and the next round, as each one finishes, so the page can be left open on a spare screen.
