@@ -1,6 +1,6 @@
 # Política de privacidad
 
-**Última actualización:** Noviembre 2026
+**Última actualización:** Diciembre 2026
 
 **Aviso:** Esta traducción se ha generado automáticamente. En caso de discrepancia, prevalece la versión en inglés.
 
@@ -113,6 +113,7 @@ El navegador guarda preferencias locales:
 - **weatherAlerts:** `true` o `false` (recuerda si se muestran los avisos meteorológicos)
 - **f1_schedule_cache:** guarda en caché los datos del calendario de F1 (caché de 7 días)
 - **series_schedule_cache:** guarda en caché los datos del calendario de todas las series excepto la Fórmula 1 (caché de 7 días; 5 minutos mientras el calendario aún se está cargando)
+- **mapContextReloadAt:** se guarda en el almacenamiento de sesión (sessionStorage), que se borra al cerrar la pestaña. Registra cuándo el mapa recargó la página por última vez tras perder su contexto gráfico, para que lo haga como máximo una vez por minuto
 
 Estos datos permanecen en tu dispositivo y no se envían a nuestros servidores.
 

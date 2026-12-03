@@ -2,7 +2,7 @@
 
 ## Overview
 
-Circuit Weather is a real-time F1 race circuit weather radar application. It displays live weather radar overlays on maps of F1 circuits to help viewers understand weather conditions during race weekends.
+Circuit Weather is a weather radar for motorsport circuits. It shows live rain radar, forecasts and weather warnings over the selected circuit for every round of Formula 1 and ten other series (see Core Features), so fans can follow the weather during a race weekend.
 
 ---
 
@@ -13,7 +13,7 @@ Circuit Weather is a real-time F1 race circuit weather radar application. It dis
 | Frontend | Vanilla HTML/CSS/JS                                       |
 | Mapping  | Mapbox GL JS (Primary) & Leaflet.js with Carto (Fallback) |
 | Backend  | Cloudflare Workers with Static Assets                     |
-| APIs     | Jolpica F1, TheSportsDB, LibreWXR, RainViewer, Open-Meteo, GitHub |
+| APIs     | Jolpica F1, OpenF1, TheSportsDB, LibreWXR, RainViewer, Open-Meteo, GitHub |
 
 ---
 
@@ -21,14 +21,14 @@ Circuit Weather is a real-time F1 race circuit weather radar application. It dis
 
 ### API Keys & Secrets
 
-- **NO API keys in frontend code** - All external APIs used are free/keyless
+- **NO API keys in frontend code** - Keys are Worker secrets (`THESPORTSDB_API_KEY`, `MAPBOX_ACCESS_TOKEN`; see Environment). The only key the browser sees is the public Mapbox token, which `/api/config` serves at runtime; it is never committed. Every other service the browser calls is keyless
 - **NO sensitive data in git** - `.gitignore` excludes `.env*`, `.wrangler/`
 - **NO user authentication** - App is read-only, no user accounts
 
 ### Access Control
 
-- **Hotlink Protection** - Strict `Sec-Fetch-Site`, `Origin`, and `Referer` checks in `src/worker.js` prevent unauthorized embedding.
-- **XSSI Protection** - Validates `Sec-Fetch-Dest` to prevent API endpoints from being loaded as scripts or objects.
+- **Hotlink Protection** - Strict `Sec-Fetch-Site`, `Origin`, and `Referer` checks (`checkRequestSource` in `src/worker-utils.js`, applied to every request in `src/worker.js`) block other sites from using the API.
+- **XSSI Protection** - `checkFetchDest` in `src/worker-utils.js` validates `Sec-Fetch-Dest` so API endpoints can't be loaded as scripts or objects.
 - **Rate Limiting** - In-memory IP-based limiting (1000 req/min per IP per isolate) protects upstream APIs from abuse.
 
 ### Third-Party Services
@@ -110,7 +110,8 @@ circuit-weather/
 ├── docs/
 │   └── thesportsdb-data-checklist.md # TheSportsDB fields each non-F1 series needs, and how to add a series
 ├── .github/workflows/  # CI (tests + coverage) and the security scans described below
-├── tests/              # Unit tests (vitest; thresholds in vitest.config.js)
+├── tests/              # Unit tests (vitest)
+├── vitest.config.js    # Test setup and coverage thresholds
 ├── wrangler.toml       # Cloudflare config
 ├── package.json        # Node.js dependencies (pnpm only; pnpm-lock.yaml)
 ├── osv-scanner.toml    # Dependency scan allowlist (user decisions only)
@@ -255,6 +256,7 @@ Speed matters most on mobile at a circuit, so nothing may block the first render
 
 9. **Weather Forecast**
    - Session-specific weather forecast (temperature, rain probability, wind)
+   - Current conditions widget on the map (`public/src/map/MapWeatherWidget.js`): temperature, rain chance, humidity and wind at the circuit
    - Fetched directly from Open-Meteo API
    - Hourly forecast timeline covering the session's hours still to come: from the hour it starts in (once it is under way, the hour in progress) to its end under the session timing above (1 h 30 min, 4 h for a main race, a WEC/IMSA race's named length plus 1 h or else 12 h, cut short by the next session). Rows drop off as their hour passes, on each 15-minute refresh; a finished session says so. Each row is the hour starting at its time: Open-Meteo stamps `precipitation_probability` with the end of the hour it covers, so `WeatherClient.filterHourly` takes the next stamp's value
    - Rain banner over the map (top centre; under the race card on mobile), the only place rain is summed up, with one message at a time (a Worker outage, see Known Limitations, takes it over, and so does "This circuit's location hasn't loaded yet" for a round with no venue coordinates or track outline, e.g. a partial TheSportsDB schedule; it clears once a refresh brings the venue): rain at the track from the radar while the session is on or within the hour, otherwise a one-line verdict for the session ("Rain likely during Race: 60% between 15:00 and 16:00") from the peak rain probability over the same hours as the timeline: the forecast gives whole hours, so it names the wettest hour (one under way from now, rounded down to 5 minutes, never a time past). Only shown when rain is possible (20%+), only from 3 days before the session until it ends (`RAIN_BANNER_LEAD_HOURS` in `public/src/utils/rain.js`), and recomputed on every forecast refresh
@@ -281,7 +283,7 @@ Speed matters most on mobile at a circuit, so nothing may block the first render
 | `/api/track/*`  | Proxies to GitHub for GeoJSON track data with 24-hour caching                                                |
 | `/api/assets/*` | Proxies to Unpkg (Leaflet) and Mapbox CDNs for map library assets with 1-year immutable caching (strict CSP) |
 | `/api/health`   | System status check (upstream connectivity and app version) with 60-second caching                           |
-| `/api/config`   | Securely provides client configuration (e.g., Mapbox token) to the frontend with 24-hour caching             |
+| `/api/config`   | Serves client configuration (the Mapbox token from `MAPBOX_ACCESS_TOKEN`) with 24-hour caching               |
 
 ---
 
@@ -324,7 +326,7 @@ If you discover files that appear to be one-off agent tests (e.g., standalone ve
 
 > **Note:** These instructions are for **AI Agents** working on the project. This project does not intend to onboard human developers; human developers do not need instructions on how to run the project locally. If you just want to use the site, please visit the live version at **https://circuit-weather.racing**.
 
-This project uses [Cloudflare Workers](https://workers.cloudflare.com/) to proxy API requests, so a simple static web server is not enough. You'll need to use the `wrangler` CLI to run it locally.
+The app needs the Worker for its `/api/*` routes, so a static file server is not enough. Run it with the `wrangler` CLI.
 
 1.  **Clone the repository.**
 2.  **Install Node.js.**
@@ -349,13 +351,13 @@ This project uses [Cloudflare Workers](https://workers.cloudflare.com/) to proxy
     ```
 
 5.  **Open the local address in your browser.**
-    Wrangler will typically open the site at `http://localhost:8787`.
+    Wrangler serves the site at `http://localhost:8787`, running both the static assets and the Worker. KV (`SCHEDULE_KV`) is simulated locally.
 
-This setup faithfully reproduces the production environment, running both the frontend and the worker for API requests.
+Secrets are optional locally. Without `MAPBOX_ACCESS_TOKEN` the map uses Leaflet, and without `THESPORTSDB_API_KEY` the free key is used. To set them for `wrangler dev`, put them in `.env` at the project root (gitignored). Do not use `.dev.vars`: it is not in `.gitignore`.
 
 ### Running Tests
 
-This project uses `vitest` for unit testing both the Worker logic and frontend components.
+Unit tests for the Worker and the frontend use `vitest`.
 
 ```bash
 # Run the test suite once
@@ -367,9 +369,7 @@ pnpm run test:watch
 
 #### Test Coverage
 
-The CI pipeline enforces strict code coverage thresholds defined in `vitest.config.js`. Pull requests will fail if coverage drops below these values.
-
-To verify coverage locally before pushing:
+CI (`.github/workflows/ci.yml`) runs `pnpm install --frozen-lockfile` and `pnpm run test:coverage` on Node 24, and fails if coverage drops below the thresholds in `vitest.config.js`. To check locally before pushing:
 
 ```bash
 pnpm run test:coverage
@@ -459,8 +459,7 @@ Follow the same three steps as for the dependency scan: **investigate** every fi
 Each tool has a way to mute a finding:
 - CodeQL: query filters, `paths-ignore` or a dismissed alert;
 - zizmor: `# zizmor: ignore[...]` or a `zizmor.yml`;
-- gitleaks: `.gitleaksignore` or `# gitleaks:allow`;
-- Ruff: `# noqa`.
+- gitleaks: `.gitleaksignore` or `# gitleaks:allow`.
 
 **Never add, widen or renew any of them unattended.** Add one only when the user has explicitly accepted that specific finding, record why and who decided next to it, and say so in the pull request. Do not weaken the checks either: no `continue-on-error`, no lowering `min-severity` or the query suite, no excluding paths, no changing when they run.
 

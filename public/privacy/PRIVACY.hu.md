@@ -1,6 +1,6 @@
 # Adatvédelmi Irányelvek
 
-**Utolsó frissítés:** 2026. November
+**Utolsó frissítés:** 2026. December
 
 **Megjegyzés:** Ez a fordítás gépi úton készült. Eltérés esetén az angol nyelvű változat az irányadó.
 
@@ -113,6 +113,7 @@ A beállításokat a böngészője helyileg tárolja:
 - **weatherAlerts:** `true` vagy `false` (megjegyzi, hogy megjelennek-e az időjárási figyelmeztetések)
 - **f1_schedule_cache:** gyorsítótárazza az F1 naptáradatokat (7 napos gyorsítótár)
 - **series_schedule_cache:** gyorsítótárazza a Forma-1-en kívüli összes sorozat naptáradatait (7 napos gyorsítótár; 5 perc, amíg a naptár még töltődik)
+- **mapContextReloadAt:** a munkamenet-tárolóban (sessionStorage) tárolódik, amely a lap bezárásakor törlődik. Rögzíti, mikor töltötte újra a térkép utoljára az oldalt a grafikus kontextus elvesztése után, hogy ez legfeljebb percenként egyszer történjen meg
 
 Ezek az adatok az Ön eszközén maradnak, és nem kerülnek elküldésre a szervereinkre.
 

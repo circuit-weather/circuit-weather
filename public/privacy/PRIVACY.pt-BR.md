@@ -1,6 +1,6 @@
 # Política de privacidade
 
-**Última atualização:** Novembro 2026
+**Última atualização:** Dezembro 2026
 
 **Aviso:** Esta tradução foi gerada automaticamente. Em caso de divergência, prevalece a versão em inglês.
 
@@ -113,6 +113,7 @@ Preferências armazenadas localmente no navegador:
 - **weatherAlerts:** `true` ou `false` (lembra se os alertas meteorológicos são exibidos)
 - **f1_schedule_cache:** faz cache dos dados do calendário da F1 (cache de 7 dias)
 - **series_schedule_cache:** faz cache dos dados do calendário de todas as categorias exceto a Fórmula 1 (cache de 7 dias; 5 minutos enquanto o calendário ainda está carregando)
+- **mapContextReloadAt:** armazenado no armazenamento de sessão (sessionStorage), que é apagado ao fechar a aba. Registra quando o mapa recarregou a página pela última vez após perder o contexto gráfico, para que isso aconteça no máximo uma vez por minuto
 
 Esses dados permanecem no seu dispositivo e não são enviados aos nossos servidores.
 
