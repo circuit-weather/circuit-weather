@@ -149,7 +149,7 @@ pnpm run dev # or 'npx wrangler dev' / 'wrangler dev' based on environment avail
 ```toml
 name = "circuit-weather"
 main = "src/worker.js"
-compatibility_date = "2024-09-23"
+compatibility_date = "2026-11-19"
 preview_urls = true
 
 # Cloudflare Workers with Assets configuration
@@ -166,6 +166,9 @@ pattern = "circuit-weather.racing"
 custom_domain = true
 [placement]
 mode = "smart"
+
+[observability]
+enabled = true
 
 [[kv_namespaces]]
 binding = "SCHEDULE_KV"   # circuit-weather-schedule
