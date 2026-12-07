@@ -27,6 +27,41 @@ export function loadScript(src, options = {}) {
 }
 
 /**
+ * Adds a stylesheet without holding up the first render, and resolves once it
+ * has loaded (or failed: a missing stylesheet leaves the map unstyled, which
+ * is no worse than when it blocked the page, so it never stops the map).
+ * It goes in just before the app's own styles.css, the place it had in the
+ * HTML, so styles.css still wins any rule of equal specificity.
+ *
+ * @param {string} href
+ * @param {Object} [options]
+ * @param {string} [options.integrity] - Subresource Integrity hash
+ * @returns {Promise<HTMLLinkElement>}
+ */
+export function loadStylesheet(href, options = {}) {
+    const existing = document.querySelector(`link[rel="stylesheet"][href="${href}"]`);
+    if (existing) return Promise.resolve(existing);
+    return new Promise((resolve) => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        if (options.integrity) {
+            link.integrity = options.integrity;
+            link.crossOrigin = 'anonymous';
+        }
+        const done = () => resolve(link);
+        link.addEventListener('load', done, { once: true });
+        link.addEventListener('error', () => {
+            console.warn(`Failed to load stylesheet ${href}`);
+            done();
+        }, { once: true });
+        const appStyles = document.querySelector('link[rel="stylesheet"][href="/styles.css"]');
+        if (appStyles) appStyles.before(link);
+        else document.head.appendChild(link);
+    });
+}
+
+/**
  * Runs `task` once the page has loaded and the main thread is idle, so
  * non-essential work never competes with the first render.
  * @param {Function} task

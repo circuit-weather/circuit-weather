@@ -1,15 +1,18 @@
 import { CONFIG } from "../config.js";
 import { i18n } from "../i18n/index.js";
-import { loadScript } from "../utils/loadScript.js";
+import { loadScript, loadStylesheet } from "../utils/loadScript.js";
 import { noteApiResponse } from "../utils/apiStatus.js";
 
-// The map libraries load on demand, so neither blocks the first render.
-// index.html preloads Mapbox GL JS, so it is already downloading (in parallel
-// with the config request) by the time the token arrives. Leaflet is only
-// fetched if Mapbox can't be used.
+// The map libraries and their stylesheets load on demand, so none of them
+// blocks the first render. index.html preloads Mapbox GL JS and its CSS, so
+// they are already downloading (in parallel with the config request) by the
+// time the token arrives. Leaflet is only fetched if Mapbox can't be used.
 export const MAPBOX_JS = "/api/assets/mapbox-gl.js";
+export const MAPBOX_CSS = "/api/assets/mapbox-gl.css";
 export const LEAFLET_JS = "/api/assets/leaflet.js";
 export const LEAFLET_JS_INTEGRITY = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";
+export const LEAFLET_CSS = "/api/assets/leaflet.css";
+export const LEAFLET_CSS_INTEGRITY = "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=";
 
 // How long a visible page waits for the browser to give back a lost WebGL
 // context before reloading, and the least time between such reloads
@@ -59,7 +62,10 @@ export class MapManager {
         throw new Error('Mapbox token not available');
       }
 
-      if (typeof mapboxgl === "undefined") await loadScript(MAPBOX_JS);
+      await Promise.all([
+        loadStylesheet(MAPBOX_CSS),
+        typeof mapboxgl === "undefined" ? loadScript(MAPBOX_JS) : null,
+      ]);
       await this.initMapbox(config.mapboxToken);
     } catch (error) {
       const rawMessage = error.message || String(error);
@@ -67,7 +73,10 @@ export class MapManager {
 
       console.warn('Mapbox initialization failed, falling back to Leaflet:', sanitizedMessage);
 
-      if (typeof L === "undefined") await loadScript(LEAFLET_JS, { integrity: LEAFLET_JS_INTEGRITY });
+      await Promise.all([
+        loadStylesheet(LEAFLET_CSS, { integrity: LEAFLET_CSS_INTEGRITY }),
+        typeof L === "undefined" ? loadScript(LEAFLET_JS, { integrity: LEAFLET_JS_INTEGRITY }) : null,
+      ]);
       this.initLeaflet();
     }
 

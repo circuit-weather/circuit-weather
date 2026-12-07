@@ -91,11 +91,14 @@ vi.stubGlobal("window", {
 
 vi.stubGlobal("requestAnimationFrame", vi.fn((cb) => setTimeout(cb, 0)));
 
-vi.mock("../public/src/utils/loadScript.js", () => ({ loadScript: vi.fn().mockResolvedValue() }));
+vi.mock("../public/src/utils/loadScript.js", () => ({
+  loadScript: vi.fn().mockResolvedValue(),
+  loadStylesheet: vi.fn().mockResolvedValue(),
+}));
 
 // Import the class under test
-const { MapManager, MAPBOX_JS, LEAFLET_JS, LEAFLET_JS_INTEGRITY, CONTEXT_RESTORE_WAIT_MS } = await import("../public/src/map/MapManager.js");
-const { loadScript } = await import("../public/src/utils/loadScript.js");
+const { MapManager, MAPBOX_JS, MAPBOX_CSS, LEAFLET_JS, LEAFLET_JS_INTEGRITY, LEAFLET_CSS, LEAFLET_CSS_INTEGRITY, CONTEXT_RESTORE_WAIT_MS } = await import("../public/src/map/MapManager.js");
+const { loadScript, loadStylesheet } = await import("../public/src/utils/loadScript.js");
 
 describe("MapManager", () => {
   let mapManager;
@@ -785,6 +788,7 @@ describe("MapManager coverage test", () => {
   describe("on-demand map libraries", () => {
     beforeEach(() => {
       loadScript.mockReset().mockResolvedValue();
+      loadStylesheet.mockReset().mockResolvedValue();
       mapboxglMock.Map.mockClear();
     });
 
@@ -807,6 +811,8 @@ describe("MapManager coverage test", () => {
 
       await mapManager.init();
       expect(loadScript).toHaveBeenCalledWith(MAPBOX_JS);
+      // The style load fails in this test, so the fallback then adds Leaflet's
+      expect(loadStylesheet).toHaveBeenNthCalledWith(1, MAPBOX_CSS);
       expect(mapboxglMock.Map).toHaveBeenCalled();
     });
 
@@ -820,6 +826,8 @@ describe("MapManager coverage test", () => {
       const map = await mapManager.init();
       expect(loadScript).toHaveBeenCalledTimes(1);
       expect(loadScript).toHaveBeenCalledWith(LEAFLET_JS, { integrity: LEAFLET_JS_INTEGRITY });
+      expect(loadStylesheet).toHaveBeenCalledTimes(1);
+      expect(loadStylesheet).toHaveBeenCalledWith(LEAFLET_CSS, { integrity: LEAFLET_CSS_INTEGRITY });
       expect(map).toBe(mapMock);
     });
 

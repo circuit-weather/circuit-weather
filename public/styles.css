@@ -1021,6 +1021,9 @@ body {
 
 .leaflet-control-zoom-in,
 .leaflet-control-zoom-out {
+    /* From leaflet.css, which the Mapbox map no longer loads */
+    font-family: 'Lucida Console', Monaco, monospace;
+    font-weight: 700;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -2158,6 +2161,10 @@ body {
    =================================== */
 
 .leaflet-control-weather {
+    /* Leaflet's .leaflet-control rule, which the Mapbox map also needs now that
+       leaflet.css only loads for the fallback map */
+    position: relative;
+    z-index: 800;
     background: var(--sidebar-bg);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);

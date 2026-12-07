@@ -13,7 +13,7 @@ A Circuit Weather egy nyílt forráskódú webalkalmazás, amely valós idejű i
 **A Circuit Weather maga nem gyűjt, tárol vagy dolgoz fel semmilyen személyes adatot.**
 
 - Nincsenek felhasználói fiókok vagy regisztráció.
-- Nincs belső nyomon követés vagy analitika.
+- Nincsenek sütik, hirdetési nyomkövetők, és nincs webhelyek közötti nyomon követés. Csak névtelen, sütik nélküli látogatási és betöltési sebesség statisztikák (lásd lent a Cloudflare részt).
 - Nincs adatbázis a felhasználói információkról.
 
 Az alkalmazás azonban harmadik féltől származó szolgáltatásokra és infrastruktúrára támaszkodik, amelyek a működéshez feldolgozhatnak szabványos webes kérésadatokat (például IP-címet és User Agent-et).
@@ -27,6 +27,7 @@ Ez a weboldal a **Cloudflare Workers** szolgáltatáson (Static Assets használa
 - **Adatvédelmi proxy:** Az F1-es naptár, a pályarajzok, a Leaflet eszközök, a Mapbox GL JS eszközök, a radar metaadatok és az időjárási figyelmeztetések (LibreWXR, tartalékként RainViewer) kéréseit a Cloudflare Workerünk proxizza. A radar- és műholdas csempék közvetlenül a LibreWXR-ről vagy a RainViewerről töltődnek be (lásd lent).
 - **Fejlett gyorsítótárazás:** Az API-válaszokat a peremen (edge) gyorsítótárazzuk a sávszélesség-használat és a feltöltési terhelés minimalizálása érdekében.
 - **Feldolgozott adatok:** A Cloudflare feldolgozza az IP-címeket és a kérések metaadatait a weboldal kézbesítése és védelme érdekében.
+- **Web Analytics:** A Cloudflare Web Analytics szolgáltatással számoljuk a látogatásokat és mérjük az oldalak betöltési sebességét. Nem helyez el sütiket, nem használja az IP-címedet vagy a böngésződ adatait azonosításra vagy ujjlenyomat készítésére, és csak összesített adatokat ad (például oldalmegtekintések, meglátogatott oldalak, böngésző típusa, ország és betöltési idők).
 - **Adatvédelmi irányelvek:** [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/)
 
 ## Harmadik Féltől Származó Szolgáltatások

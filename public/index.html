@@ -39,7 +39,7 @@
     <link rel="canonical" href="https://circuit-weather.racing">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="Content-Security-Policy"
-        content="upgrade-insecure-requests; default-src 'self'; script-src 'self' https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js https://api.mapbox.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.mapbox.com; img-src 'self' data: blob: https://api.librewxr.net https://tilecache.rainviewer.com https://*.basemaps.cartocdn.com https://flagcdn.com https://*.buymeacoffee.com https://api.mapbox.com; font-src https://fonts.gstatic.com https://api.mapbox.com; connect-src 'self' https://api.librewxr.net https://tilecache.rainviewer.com https://api.open-meteo.com https://api.openf1.org https://*.buymeacoffee.com https://api.mapbox.com https://events.mapbox.com; worker-src 'self' blob:; child-src blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';">
+        content="upgrade-insecure-requests; default-src 'self'; script-src 'self' https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js https://api.mapbox.com https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.mapbox.com; img-src 'self' data: blob: https://api.librewxr.net https://tilecache.rainviewer.com https://*.basemaps.cartocdn.com https://flagcdn.com https://*.buymeacoffee.com https://api.mapbox.com; font-src https://fonts.gstatic.com https://api.mapbox.com; connect-src 'self' https://cloudflareinsights.com https://api.librewxr.net https://tilecache.rainviewer.com https://api.open-meteo.com https://api.openf1.org https://*.buymeacoffee.com https://api.mapbox.com https://events.mapbox.com; worker-src 'self' blob:; child-src blob:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';">
     <title>Circuit Weather — Live F1 Race Weather Radar &amp; Forecasts</title>
 
     <!-- Theme Initialization -->
@@ -87,12 +87,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- The Inter stylesheet is added by theme.js so it doesn't hold up the first paint (font-display: swap) -->
 
-    <!-- Mapbox GL CSS -->
-    <link href="/api/assets/mapbox-gl.css" rel="stylesheet">
-
-    <!-- Leaflet CSS (Fallback) -->
-    <link rel="stylesheet" href="/api/assets/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+    <!-- The map stylesheets are added by MapManager (src/utils/loadScript.js
+         loadStylesheet) so they don't hold up the first paint: Mapbox GL's is
+         preloaded below, and Leaflet's is only fetched for the fallback map -->
 
     <!-- App CSS -->
     <link rel="stylesheet" href="/styles.css">
@@ -106,6 +103,7 @@
     <link rel="preload" href="/api/radar" as="fetch" crossorigin>
     <!-- Low priority so it doesn't hold up the app's own modules on a slow connection -->
     <link rel="preload" href="/api/assets/mapbox-gl.js" as="script" fetchpriority="low">
+    <link rel="preload" href="/api/assets/mapbox-gl.css" as="style">
 
     <!-- Every module the app imports at startup, so they download together
          instead of one import level at a time (tests/module-preload.test.js
@@ -658,6 +656,11 @@
         </article>
     </template>
 
+    <!-- Cloudflare Web Analytics: cookie-free visit counts and real-visitor page
+         speed (see PRIVACY.md). Added here because Cloudflare's automatic
+         injection doesn't reach Workers Static Assets. The token is public. -->
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon='{"token": "a73c19b41e104ab8ad4b1d6a23d4ef85", "spa": true}'></script>
 </body>
 
 </html>
