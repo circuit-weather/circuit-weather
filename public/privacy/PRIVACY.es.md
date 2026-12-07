@@ -13,7 +13,7 @@ Circuit Weather es una aplicación web de código abierto que muestra radar mete
 **Circuit Weather no recopila, almacena ni procesa datos personales.**
 
 - No hay cuentas ni registro.
-- No hay seguimiento interno ni analítica propia.
+- Sin cookies, rastreadores publicitarios ni seguimiento entre sitios web. Solo estadísticas anónimas y sin cookies de visitas y velocidad de carga (ver Cloudflare más abajo).
 - No hay base de datos de usuarios.
 
 La aplicación depende de servicios de terceros e infraestructura que pueden procesar datos estándar de peticiones web (por ejemplo, IP y User Agent).
@@ -27,6 +27,7 @@ El sitio está alojado en **Cloudflare Workers**.
 - **Proxy de privacidad:** Las peticiones de calendario F1, trazados, recursos Leaflet, recursos Mapbox GL JS, metadatos de radar y avisos meteorológicos (LibreWXR, con RainViewer como respaldo) pasan por nuestro Worker. Los tiles de radar y satélite se cargan directamente desde LibreWXR o RainViewer (ver abajo).
 - **Caché avanzada:** Las respuestas API se cachean en el borde para reducir tráfico y carga en servicios externos.
 - **Datos procesados:** Cloudflare procesa IP y metadatos de petición para entregar y proteger el sitio.
+- **Web Analytics:** Usamos Cloudflare Web Analytics para contar visitas y medir la velocidad de carga de las páginas. No instala cookies, no usa tu dirección IP ni los datos de tu navegador para identificarte o crear una huella digital, y solo ofrece totales (como páginas vistas, páginas visitadas, tipo de navegador, país y tiempos de carga).
 - **Política:** [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/)
 
 ## Servicios de terceros

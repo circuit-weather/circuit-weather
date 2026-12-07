@@ -13,7 +13,7 @@ Circuit Weather is een open-source webapplicatie die realtime weerradar toont vo
 **Circuit Weather zelf verzamelt, bewaart en verwerkt geen persoonsgegevens.**
 
 - Geen gebruikersaccounts of registratie.
-- Geen eigen tracking of analyse.
+- Geen cookies, advertentietrackers of tracking over websites heen. Alleen anonieme, cookievrije bezoek- en laadsnelheidsstatistieken (zie Cloudflare hieronder).
 - Geen database met gebruikersgegevens.
 
 De applicatie maakt echter gebruik van diensten en infrastructuur van derden, die standaard webverzoekgegevens (zoals uw IP-adres en User Agent) kunnen verwerken om te functioneren.
@@ -27,6 +27,7 @@ Deze website wordt gehost op **Cloudflare Workers** (met Static Assets), die zow
 - **Privacyproxy:** Verzoeken om F1-schema's, circuitlayouts, Leaflet-assets, Mapbox GL JS-assets, radarmetadata en weerswaarschuwingen (LibreWXR, met RainViewer als reserve) lopen via onze Cloudflare Worker. Radar- en satelliettegels worden rechtstreeks bij LibreWXR of RainViewer geladen (zie hieronder).
 - **Geavanceerde caching:** API-antwoorden worden aan de edge gecachet om bandbreedtegebruik en belasting van bronservers te beperken.
 - **Verwerkte gegevens:** Cloudflare verwerkt het IP-adres en metadata van verzoeken om de site te leveren en te beveiligen.
+- **Web Analytics:** We gebruiken Cloudflare Web Analytics om bezoeken te tellen en te meten hoe snel pagina’s laden. Het plaatst geen cookies, gebruikt je IP-adres of browsergegevens niet om je te identificeren of een vingerafdruk te maken, en geeft alleen totalen (zoals paginaweergaven, bezochte pagina’s, browsertype, land en laadtijden).
 - **Privacybeleid:** [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/)
 
 ## Diensten van derden

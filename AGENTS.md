@@ -51,6 +51,7 @@ Circuit Weather is a weather radar for motorsport circuits. It shows live rain r
 | Google Fonts    | Typography                                                       | Direct (Client-side) |
 | FlagCDN         | Country flags                                                    | Direct (Client-side) |
 | Buy Me a Coffee | Support widget                                                   | Direct (Client-side) |
+| Cloudflare Web Analytics | Cookie-free visit counts and Core Web Vitals from real visitors (`beacon.min.js` at the end of `index.html`; CSP allows `static.cloudflareinsights.com/beacon.min.js` and `cloudflareinsights.com`) | Direct (Client-side) |
 
 ### Data Handling
 

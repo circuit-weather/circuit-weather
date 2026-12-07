@@ -13,7 +13,7 @@ Circuit Weather 是一个开源网站应用，用于显示 Formula 1 赛道的�
 **Circuit Weather 本身不会收集、存储或处理个人数据。**
 
 - 无用户账号或注册。
-- 无内部追踪或自有分析。
+- 不使用 Cookie、广告追踪器，也不进行跨网站追踪。仅收集匿名、无 Cookie 的访问量和页面加载速度统计（见下文 Cloudflare）。
 - 无用户信息数据库。
 
 但应用依赖第三方服务与基础设施，这些服务可能会处理标准 Web 请求数据（如 IP 地址和 User Agent）。
@@ -27,6 +27,7 @@ Circuit Weather 是一个开源网站应用，用于显示 Formula 1 赛道的�
 - **隐私代理:** F1 赛历、赛道布局、Leaflet 资源、Mapbox GL JS 资源、雷达元数据和天气预警 (LibreWXR，RainViewer 作为备用) 通过 Worker 代理。雷达和卫星地图瓦片直接从 LibreWXR 或 RainViewer 加载 (见下文)。
 - **边缘缓存:** API 响应在边缘节点缓存，以降低带宽和上游负载。
 - **处理数据:** Cloudflare 会处理 IP 与请求元数据以完成分发和安全防护。
+- **Web Analytics：** 我们使用 Cloudflare Web Analytics 统计访问量并测量页面加载速度。它不设置 Cookie，不使用你的 IP 地址或浏览器信息来识别你或生成指纹，只提供汇总数据（如页面浏览量、访问的页面、浏览器类型、国家/地区和加载时间）。
 - **隐私政策:** [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/)
 
 ## 第三方服务
