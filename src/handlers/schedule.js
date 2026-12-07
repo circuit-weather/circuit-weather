@@ -491,12 +491,14 @@ export async function handleScheduleRequest(request, env, ctx, url) {
   if (cached) return createCacheHitResponse(cached, request);
 
   const now = Date.now();
-  const state = await loadState(cache, series, env);
+  // Independent reads: the cooldown marker is looked up while the state loads
+  // (KV is the slower of the two), rather than after it
+  const [state, coolingDown] = await Promise.all([loadState(cache, series, env), isCoolingDown(cache)]);
 
   // Why upstream gave nothing, returned with a 503 to make failures diagnosable
   let failure = 'cooldown';
   let changed = false;
-  if (!(await isCoolingDown(cache))) {
+  if (!coolingDown) {
     const result = await fillState(state, SERIES[series].leagueId, env, now);
     failure = result.failure;
     changed = result.changed;
