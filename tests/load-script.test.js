@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { loadScript, whenIdleAfterLoad } from '../public/src/utils/loadScript.js';
+import { loadScript, loadStylesheet, whenIdleAfterLoad } from '../public/src/utils/loadScript.js';
 
 describe('loadScript', () => {
     afterEach(() => {
@@ -30,6 +30,45 @@ describe('loadScript', () => {
 
         script.dispatchEvent(new Event('error'));
         await expect(promise).rejects.toThrow('Failed to load /missing.js');
+    });
+});
+
+describe('loadStylesheet', () => {
+    afterEach(() => {
+        document.head.innerHTML = '';
+        vi.restoreAllMocks();
+    });
+
+    it('goes in just before styles.css, with its integrity hash, and resolves once it loads', async () => {
+        document.head.innerHTML = '<link rel="stylesheet" href="/other.css"><link rel="stylesheet" href="/styles.css">';
+        const promise = loadStylesheet('/lib.css', { integrity: 'sha256-abc' });
+
+        const links = [...document.head.querySelectorAll('link')].map(l => l.getAttribute('href'));
+        expect(links).toEqual(['/other.css', '/lib.css', '/styles.css']);
+        const link = document.head.querySelector('link[href="/lib.css"]');
+        expect(link.integrity).toBe('sha256-abc');
+        expect(link.crossOrigin).toBe('anonymous');
+
+        link.dispatchEvent(new Event('load'));
+        await expect(promise).resolves.toBe(link);
+    });
+
+    it('falls back to the end of the head, and still resolves when the stylesheet fails', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const promise = loadStylesheet('/missing.css');
+        const link = document.head.querySelector('link');
+        expect(link.hasAttribute('integrity')).toBe(false);
+
+        link.dispatchEvent(new Event('error'));
+        await expect(promise).resolves.toBe(link);
+        expect(warn).toHaveBeenCalledWith('Failed to load stylesheet /missing.css');
+    });
+
+    it('does not add a stylesheet that is already on the page', async () => {
+        document.head.innerHTML = '<link rel="stylesheet" href="/lib.css">';
+        const existing = document.head.querySelector('link');
+        await expect(loadStylesheet('/lib.css')).resolves.toBe(existing);
+        expect(document.head.querySelectorAll('link')).toHaveLength(1);
     });
 });
 

@@ -38,7 +38,12 @@ describe('index.html preloads', () => {
         expect(html).toContain('<link rel="preload" href="/api/config" as="fetch" crossorigin>');
         expect(html).toContain('<link rel="preload" href="/api/radar" as="fetch" crossorigin>');
         expect(html).toContain('<link rel="preload" href="/api/assets/mapbox-gl.js" as="script" fetchpriority="low">');
-        // No render-blocking third-party or map library scripts
-        expect(html).not.toMatch(/<script[^>]+src="(https:|\/api\/assets)/);
+        expect(html).toContain('<link rel="preload" href="/api/assets/mapbox-gl.css" as="style">');
+        // No render-blocking third-party or map library scripts (deferred ones are fine)
+        expect(html).not.toMatch(/<script(?![^>]*\b(?:defer|async)\b)[^>]+src="(https:|\/api\/assets)/);
+        expect(html).toMatch(/<script defer src="https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js"/);
+        // Nor map stylesheets: MapManager adds the one it needs
+        expect(html).not.toMatch(/<link[^>]+rel="stylesheet"[^>]+\/api\/assets\//);
+        expect(html).not.toMatch(/<link[^>]+\/api\/assets\/[^>]+rel="stylesheet"/);
     });
 });
