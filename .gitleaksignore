@@ -11,3 +11,12 @@ d531c636ba725516b6fffb8d208a68b1734446a5:tests/handler-config.test.js:generic-ap
 d531c636ba725516b6fffb8d208a68b1734446a5:tests/handler-config.test.js:generic-api-key:60
 d531c636ba725516b6fffb8d208a68b1734446a5:tests/handler-config.test.js:generic-api-key:73
 d531c636ba725516b6fffb8d208a68b1734446a5:tests/handler-config.test.js:generic-api-key:85
+
+# Accepted by the repository owner on 2026-12-07.
+# public/index.html as added in e45434e (#1067) carries the Cloudflare Web
+# Analytics site token in the beacon's data-cf-beacon attribute. It is not a
+# credential: the beacon token is public by design (Cloudflare's own automatic
+# injection serves it in every page's HTML) and it only lets a browser send
+# page-view beacons for this site. This fingerprint covers only that commit's
+# line; any later change to the line needs a fresh decision.
+e45434eaeee504a18c6f625054cee0dcc9b21dcf:public/index.html:generic-api-key:663
