@@ -22,7 +22,7 @@ Circuit Weather is a weather radar for motorsport circuits. It shows live rain r
 ### API Keys & Secrets
 
 - **NO API keys in frontend code** - Keys are Worker secrets (`THESPORTSDB_API_KEY`, `MAPBOX_ACCESS_TOKEN`; see Environment). The only key the browser sees is the public Mapbox token, which `/api/config` serves at runtime; it is never committed. Every other service the browser calls is keyless
-- **NO sensitive data in git** - `.gitignore` excludes `.env*`, `.wrangler/`
+- **NO sensitive data in git** - `.gitignore` excludes `.env*`, `.dev.vars*`, `.wrangler/`
 - **NO user authentication** - App is read-only, no user accounts
 
 ### Access Control
@@ -357,7 +357,7 @@ The app needs the Worker for its `/api/*` routes, so a static file server is not
 5.  **Open the local address in your browser.**
     Wrangler serves the site at `http://localhost:8787`, running both the static assets and the Worker. KV (`SCHEDULE_KV`) is simulated locally.
 
-Secrets are optional locally. Without `MAPBOX_ACCESS_TOKEN` the map uses Leaflet, and without `THESPORTSDB_API_KEY` the free key is used. To set them for `wrangler dev`, put them in `.env` at the project root (gitignored). Do not use `.dev.vars`: it is not in `.gitignore`.
+Secrets are optional locally. Without `MAPBOX_ACCESS_TOKEN` the map uses Leaflet, and without `THESPORTSDB_API_KEY` the free key is used. To set them for `wrangler dev`, put them in `.dev.vars` or `.env` at the project root (both gitignored).
 
 ### Running Tests
 
