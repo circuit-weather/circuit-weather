@@ -247,13 +247,14 @@ body {
     gap: var(--spacing-sm);
 }
 
+/* The widget is a flex column whose gap already spaces the heading from the
+   readings, so no extra margin (it doubled the space under the heading) */
 .weather-widget-heading {
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--color-text-secondary);
-    margin-bottom: var(--spacing-sm);
-    margin-top: 0;
+    margin: 0;
 }
 
 .control-group {
@@ -1601,11 +1602,15 @@ body {
         }
     }
 
-    /* Show sidebar toggle button */
+    /* Show sidebar toggle button: the same 40px as the map header's menu
+       button it replaces, with room before the title (the header gap is 2px) */
     .sidebar-toggle {
         display: grid;
         place-items: center;
         overflow: hidden;
+        width: 2.5rem;
+        height: 2.5rem;
+        margin-right: var(--spacing-sm);
     }
 
     .sidebar-toggle svg {
@@ -1749,10 +1754,13 @@ body {
         padding: var(--spacing-sm) var(--spacing-md);
     }
 
-    .forecast-section h2,
-    .weather-widget-heading {
+    .forecast-section h2 {
         font-size: 0.6rem;
         margin-bottom: var(--spacing-xs);
+    }
+
+    .weather-widget-heading {
+        font-size: 0.6rem;
     }
 
     .forecast-unavailable {
