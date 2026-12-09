@@ -1,5 +1,6 @@
 import { CONFIG } from '../config.js';
 import { i18n } from '../i18n/index.js';
+import { distanceMeters } from '../utils/geo.js';
 
 /**
  * Control to recentre the map on the current circuit.
@@ -126,17 +127,7 @@ export class RecentreControl {
         if (isMapbox) {
             const center = this.map.getCenter();
             // Mapbox center is {lng, lat}
-            const R = 6371e3; // metres
-            const lat1 = center.lat * Math.PI/180;
-            const lat2 = this.circuitCenter[0] * Math.PI/180;
-            const deltaLat = (this.circuitCenter[0] - center.lat) * Math.PI/180;
-            const deltaLng = (this.circuitCenter[1] - center.lng) * Math.PI/180;
-
-            const a = Math.sin(deltaLat/2) * Math.sin(deltaLat/2) +
-                      Math.cos(lat1) * Math.cos(lat2) *
-                      Math.sin(deltaLng/2) * Math.sin(deltaLng/2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-            dist = R * c;
+            dist = distanceMeters(center.lat, center.lng, this.circuitCenter[0], this.circuitCenter[1]);
         } else {
             const mapCenter = this.map.getCenter();
             dist = this.map.distance(mapCenter, L.latLng(this.circuitCenter));
