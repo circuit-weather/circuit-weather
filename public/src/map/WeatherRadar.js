@@ -188,13 +188,6 @@ export class WeatherRadar {
         return result;
     }
 
-    async fetchAndFilter() {
-        const result = await this.fetchMetadata();
-        this.frames = result.frames;
-        this.pastFrameCount = result.pastCount;
-        return this.frames;
-    }
-
     isDarkMap() {
         return document.documentElement?.getAttribute('data-theme') === 'dark';
     }
