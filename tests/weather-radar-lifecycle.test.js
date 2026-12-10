@@ -97,25 +97,6 @@ describe('WeatherRadar Lifecycle & Playback', () => {
     });
 
     // ---------------------------------------------------------------
-    // fetchAndFilter
-    // ---------------------------------------------------------------
-    describe('fetchAndFilter', () => {
-        it('fetches frames and updates this.frames and pastFrameCount', async () => {
-            const { RadarFrames } = await import('../public/src/map/RadarFrames.js');
-            vi.spyOn(RadarFrames, 'getFramesFromApi').mockResolvedValue({
-                frames: [{ time: 100, path: '/p1', url: '/u1' }],
-                pastCount: 1
-            });
-
-            const frames = await radar.fetchAndFilter();
-
-            expect(frames).toHaveLength(1);
-            expect(radar.frames).toBe(frames);
-            expect(radar.pastFrameCount).toBe(1);
-        });
-    });
-
-    // ---------------------------------------------------------------
     // createLayers — initialises layer slots after frame fetch
     // ---------------------------------------------------------------
     describe('createLayers', () => {

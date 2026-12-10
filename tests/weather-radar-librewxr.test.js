@@ -55,6 +55,13 @@ function createMapboxMap() {
     };
 }
 
+// Applies the metadata as WeatherRadar.load() does, without starting playback
+async function loadFrames(radar) {
+    const { frames, pastCount } = await radar.fetchMetadata();
+    radar.frames = frames;
+    radar.pastFrameCount = pastCount;
+}
+
 describe('WeatherRadar with LibreWXR', () => {
     let radar;
 
@@ -73,7 +80,7 @@ describe('WeatherRadar with LibreWXR', () => {
         const onMetadata = vi.fn();
         radar = new WeatherRadar(createLeafletMap(), { onMetadata });
 
-        await radar.fetchAndFilter();
+        await loadFrames(radar);
 
         expect(radar.provider).toBe('librewxr');
         // Capped below the provider's limit of 12 to keep tile counts down
@@ -107,7 +114,7 @@ describe('WeatherRadar with LibreWXR', () => {
 
     it('uses the capped zoom limit for Leaflet layers', async () => {
         radar = new WeatherRadar(createLeafletMap());
-        await radar.fetchAndFilter();
+        await loadFrames(radar);
         radar.createLayers();
 
         // Starts on the latest observed frame, not the end of the nowcast
@@ -121,7 +128,7 @@ describe('WeatherRadar with LibreWXR', () => {
     it('uses the capped zoom limit for Mapbox sources', async () => {
         const map = createMapboxMap();
         radar = new WeatherRadar(map);
-        await radar.fetchAndFilter();
+        await loadFrames(radar);
         radar.createLayers();
         radar.showFrame(0);
 
@@ -133,7 +140,7 @@ describe('WeatherRadar with LibreWXR', () => {
 
     it('rebuilds tile URLs when overlays change, keeping the playback position', async () => {
         radar = new WeatherRadar(createLeafletMap());
-        await radar.fetchAndFilter();
+        await loadFrames(radar);
         radar.createLayers();
         radar.currentFrame = 1;
         radar.pendingFrames = [{ time: 400, path: '/v2/radar/400', isForecast: false }];
@@ -161,7 +168,7 @@ describe('WeatherRadar with LibreWXR', () => {
     it('switches overlay ink with the theme', async () => {
         const map = createMapboxMap();
         radar = new WeatherRadar(map);
-        await radar.fetchAndFilter();
+        await loadFrames(radar);
         radar.createLayers();
         radar.setTileOptions({ cells: true });
         expect(radar.frames[0].url).toContain('cells=dark');
@@ -174,7 +181,7 @@ describe('WeatherRadar with LibreWXR', () => {
     it('re-adds Mapbox layers on theme change without overlays', async () => {
         const map = createMapboxMap();
         radar = new WeatherRadar(map);
-        await radar.fetchAndFilter();
+        await loadFrames(radar);
         radar.createLayers();
         radar.showFrame(2);
         const urls = radar.frames.map(f => f.url);
@@ -193,7 +200,7 @@ describe('WeatherRadar with LibreWXR', () => {
     it('marks "now" on the slider and colours the forecast part of the track', async () => {
         document.body.innerHTML = '<input id="radarSlider" type="range"><span id="radarNowMarker" hidden></span>';
         radar = new WeatherRadar(createLeafletMap());
-        await radar.fetchAndFilter();
+        await loadFrames(radar);
         radar.updateSlider();
 
         const marker = document.getElementById('radarNowMarker');
@@ -212,7 +219,7 @@ describe('WeatherRadar with LibreWXR', () => {
     it('toggles the satellite layer beneath the radar', async () => {
         const map = createMapboxMap();
         radar = new WeatherRadar(map);
-        await radar.fetchAndFilter();
+        await loadFrames(radar);
         radar.createLayers();
         radar.showFrame(2);
 
