@@ -6,7 +6,7 @@
 
 ## Überblick
 
-Circuit Weather ist eine Open-Source-Webanwendung mit Echtzeit-Wetterradar für Formel-1-Strecken.
+Circuit Weather ist eine Open-Source-Webanwendung mit Echtzeit-Wetterradar für Motorsport-Rennstrecken.
 
 ## Datenerhebung
 

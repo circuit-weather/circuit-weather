@@ -6,7 +6,7 @@
 
 ## Resumen
 
-Circuit Weather es una aplicación web de código abierto que muestra radar meteorológico en tiempo real para circuitos de Formula 1.
+Circuit Weather es una aplicación web de código abierto que muestra radar meteorológico en tiempo real para circuitos de carreras.
 
 ## Recopilación de datos
 

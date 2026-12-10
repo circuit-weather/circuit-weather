@@ -4,7 +4,7 @@
 
 ## Overview
 
-Circuit Weather is an open-source web application that displays real-time weather radar for Formula 1 race circuits. We are committed to transparency regarding how our application operates and how your data is handled.
+Circuit Weather is an open-source web application that shows live weather radar for motorsport circuits. This page explains what data the app and the services it uses handle.
 
 ## Data Collection
 
@@ -22,7 +22,7 @@ However, the application relies on third-party services and infrastructure which
 
 This website is hosted on **Cloudflare Workers** (using Static Assets), which serves both the website and powers its API.
 
-- **Privacy proxy:** Requests for F1 schedules, track layouts, Leaflet assets, Mapbox GL JS assets, radar metadata and weather warnings (LibreWXR, with RainViewer as a backup) are proxied through our Cloudflare Worker. Radar and satellite map tiles load directly from LibreWXR or RainViewer (see below).
+- **Privacy proxy:** Requests for race schedules, track layouts, Leaflet assets, Mapbox GL JS assets, radar metadata and weather warnings (LibreWXR, with RainViewer as a backup) are proxied through our Cloudflare Worker. Radar and satellite map tiles load directly from LibreWXR or RainViewer (see below).
 - **Advanced caching:** API responses are cached at the edge to minimize bandwidth usage and upstream load.
 - **Data processed:** Cloudflare processes IP address and request metadata to deliver and protect the site.
 - **Web Analytics:** We use Cloudflare Web Analytics to count visits and measure how quickly pages load. It sets no cookies, does not use your IP address or browser details to identify or fingerprint you, and only reports totals (such as page views, pages visited, browser type, country and load times).

@@ -6,7 +6,7 @@
 
 ## Visão geral
 
-O Circuit Weather é uma aplicação web open source que mostra radar meteorológico em tempo real para circuitos de Formula 1.
+O Circuit Weather é uma aplicação web open source que mostra radar meteorológico em tempo real para circuitos de corrida.
 
 ## Coleta de dados
 

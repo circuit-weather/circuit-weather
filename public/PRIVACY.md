@@ -4,7 +4,7 @@
 
 ## Overview
 
-Circuit Weather is an open-source web application that displays real-time weather radar for Formula 1 race circuits. We are committed to transparency regarding how our application operates and how your data is handled.
+Circuit Weather is an open-source web application that shows live weather radar for motorsport circuits. This page explains what data the app and the services it uses handle.
 
 ## Data Collection
 
@@ -20,10 +20,10 @@ However, the application relies on third-party services and infrastructure which
 
 ### Cloudflare
 
-This website is hosted on **Cloudflare Workers** (using Static Assets) which serves both the website and powers its API. We leverage Cloudflare's global edge network to aggressively cache data close to you.
+This website is hosted on **Cloudflare Workers** (using Static Assets), which serves both the website and its API.
 
-- **Privacy Proxy:** To enhance your privacy, requests for F1 schedules, Track Layouts, Leaflet library assets, Mapbox GL JS assets, and **radar metadata and weather warnings** (LibreWXR, with RainViewer as a backup) are proxied through our Cloudflare Worker. This hides your IP address from these third-party services. Radar and satellite map tiles are the exception: your browser loads them directly from LibreWXR or RainViewer (see below).
-- **Advanced Caching:** We utilize advanced edge caching features to store API responses on Cloudflare's servers. This minimizes data usage and reduces load on the open-source community APIs we rely on.
+- **Privacy Proxy:** Requests for race schedules, track layouts, Leaflet library assets, Mapbox GL JS assets, and radar metadata and weather warnings (LibreWXR, with RainViewer as a backup) are proxied through our Cloudflare Worker, so these third-party services don't see your IP address. Radar and satellite map tiles are the exception: your browser loads them directly from LibreWXR or RainViewer (see below).
+- **Caching:** API responses are cached on Cloudflare's servers to reduce data use and the load on the free community APIs we rely on.
 - **Data Processed:** Cloudflare processes your IP address and request metadata to deliver the website and protect against security threats.
 - **Web Analytics:** We use Cloudflare Web Analytics to count visits and measure how quickly pages load. It sets no cookies, does not use your IP address or browser details to identify or fingerprint you, and only reports totals (such as page views, pages visited, browser type, country and load times).
 - **Privacy Policy:** [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/)
@@ -44,7 +44,7 @@ While we proxy some data, your browser connects directly to the following servic
 
 **Open-Meteo**
 
-- **Purpose:** Provides detailed weather forecasts for race sessions.
+- **Purpose:** Weather forecasts for race sessions.
 - **Data Sent:** Your browser connects directly to Open-Meteo API. Your IP address is visible to Open-Meteo as part of this standard web request. Coordinates of the selected circuit are sent to fetch local weather.
 - **Privacy Policy:** [open-meteo.com/en/features#terms](https://open-meteo.com/en/features#terms)
 
@@ -117,7 +117,7 @@ The application stores preference settings locally in your browser to remember y
 - **series_schedule_cache:** caches the schedule data for every series other than Formula 1 (7-day cache; 5 minutes while the schedule is still loading)
 - **mapContextReloadAt:** stored in session storage, which is cleared when you close the tab. Records when the map last reloaded the page after losing its graphics context, so it does so at most once a minute
 
-This data resides solely on your device and is never transmitted to our servers.
+This data stays on your device and is never sent to our servers.
 
 ## Open Source
 

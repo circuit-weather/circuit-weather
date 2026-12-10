@@ -110,7 +110,7 @@ circuit-weather/
 │       └── config.js      # /api/config
 ├── docs/
 │   └── thesportsdb-data-checklist.md # TheSportsDB fields each non-F1 series needs, and how to add a series
-├── .github/workflows/  # CI (tests + coverage) and the security scans described below
+├── .github/workflows/  # CI (tests + coverage), the scans and PR checks described below, and the Claude Code / opencode agent workflows
 ├── tests/              # Unit tests (vitest)
 ├── vitest.config.js    # Test setup and coverage thresholds
 ├── wrangler.toml       # Cloudflare config
@@ -133,15 +133,10 @@ circuit-weather/
 ### Build & Deploy
 
 ```bash
-# Local development
-pnpm run dev # or 'npx wrangler dev' / 'wrangler dev' based on environment availability
-
-# Deploy to Cloudflare
-# Deployment is automatic via Cloudflare Git Integration (Workers with Static Assets)
-# when changes are merged to the 'main' branch.
+pnpm run dev # local development (see Local Development)
 ```
 
-**Note**: The project is connected to Cloudflare via GitHub integration. Pushing to `main` triggers automatic deployment - no manual `wrangler deploy` needed.
+Deployment is automatic: the project is connected to Cloudflare's Git integration, and pushing to `main` deploys it. No manual `wrangler deploy` is needed.
 
 **Previews**: Pushes to any other branch build a [Worker Preview](https://developers.cloudflare.com/workers/previews/) (`npx wrangler preview`) at `<branch>-circuit-weather.<subdomain>.workers.dev`, behind Cloudflare Access. Previews do not inherit production settings: vars go in the `[previews.vars]` block of `wrangler.toml`, and secrets are set separately (Settings → Variables and secrets → Previews Base, or `npx wrangler preview base-config secret put <NAME>`).
 
@@ -334,23 +329,21 @@ The app needs the Worker for its `/api/*` routes, so a static file server is not
 
 1.  **Clone the repository.**
 2.  **Install Node.js.**
-    If you don't have Node.js installed, download it from [nodejs.org](https://nodejs.org/). **v24+ is recommended** to match the CI environment.
-3.  **Install dependencies.**
-    Run the following command in your terminal at the root of the project:
+    v24+ ([nodejs.org](https://nodejs.org/)), to match CI.
+3.  **Install dependencies** at the project root:
     ```bash
     pnpm install
     ```
 4.  **Start the local development server.**
-    Run the following command based on your environment:
 
     ```bash
-    # Standard: Ensures the exact 'wrangler' version defined in package.json is used (matches CI)
+    # Uses the wrangler version pinned in package.json
     pnpm run dev
 
-    # Alternative 1: If you have 'wrangler' installed globally on your system
+    # Or, with wrangler installed globally
     wrangler dev
 
-    # Alternative 2: If 'pnpm' is unavailable and you need to fetch 'wrangler' dynamically
+    # Or, without pnpm
     npx wrangler dev
     ```
 

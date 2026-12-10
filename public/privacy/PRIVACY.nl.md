@@ -6,7 +6,7 @@
 
 ## Overzicht
 
-Circuit Weather is een open-source webapplicatie die realtime weerradar toont voor Formule 1-circuits. Wij streven naar transparantie over de werking van onze applicatie en over de manier waarop uw gegevens worden verwerkt.
+Circuit Weather is een open-source webapplicatie die realtime weerradar toont voor motorsportcircuits. Wij streven naar transparantie over de werking van onze applicatie en over de manier waarop uw gegevens worden verwerkt.
 
 ## Gegevensverzameling
 

@@ -6,7 +6,7 @@
 
 ## 概述
 
-Circuit Weather 是一个开源网站应用，用于显示 Formula 1 赛道的实时天气雷达。
+Circuit Weather 是一个开源网站应用，用于显示 赛车运动赛道的实时天气雷达。
 
 ## 数据收集
 
