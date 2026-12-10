@@ -6,7 +6,7 @@
 
 ## Áttekintés
 
-A Circuit Weather egy nyílt forráskódú webalkalmazás, amely valós idejű időjárás radart jelenít meg a Forma-1-es versenypályákhoz. Elkötelezettek vagyunk az alkalmazásunk működésének és adatainak kezelésének átláthatósága mellett.
+A Circuit Weather egy nyílt forráskódú webalkalmazás, amely valós idejű időjárás radart jelenít meg a motorsport-versenypályákhoz. Elkötelezettek vagyunk az alkalmazásunk működésének és adatainak kezelésének átláthatósága mellett.
 
 ## Adatgyűjtés
 
