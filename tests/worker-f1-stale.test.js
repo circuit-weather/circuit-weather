@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import worker from "../src/worker.js";
-import { isKvSchedulePath } from "../src/handlers/f1.js";
+import { isKvSchedulePath, isSeasonSchedulePath } from "../src/handlers/f1.js";
 
 // --- Mocks ---
 
@@ -261,7 +261,7 @@ describe("Worker F1 API stale fallback", () => {
 
     it("keeps paths other than season schedules out of KV", async () => {
       mockFetch.mockResolvedValueOnce(jsonResponse(SCHEDULE_BODY));
-      const res = await worker.fetch(createRequest("/api/f1/current/drivers.json"), env, ctx);
+      const res = await worker.fetch(createRequest("/api/f1/1999.json"), env, ctx);
       await Promise.all(pending);
 
       expect(res.status).toBe(200);
@@ -277,6 +277,24 @@ describe("Worker F1 API stale fallback", () => {
       expect(isKvSchedulePath("2028.json", now)).toBe(false);
       expect(isKvSchedulePath("1999.json", now)).toBe(false);
       expect(isKvSchedulePath("current/drivers.json", now)).toBe(false);
+    });
+  });
+
+  describe("path allowlist", () => {
+    it("proxies only season schedules", () => {
+      const now = Date.UTC(2026, 10, 29);
+      for (const p of ["current", "current.json", "1950.json", "2026.json", "2027", "2027.json"]) {
+        expect(isSeasonSchedulePath(p, now)).toBe(true);
+      }
+      for (const p of ["1949.json", "2028.json", "current/drivers.json", "2026/1.json", "drivers.json", "current.xml", ""]) {
+        expect(isSeasonSchedulePath(p, now)).toBe(false);
+      }
+    });
+
+    it("rejects other paths without calling Jolpica", async () => {
+      const res = await worker.fetch(createRequest("/api/f1/current/drivers.json"), env, ctx);
+      expect(res.status).toBe(404);
+      expect(mockFetch).not.toHaveBeenCalled();
     });
   });
 

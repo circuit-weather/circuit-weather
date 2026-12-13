@@ -1,5 +1,6 @@
 /**
- * /api/f1/* — proxies the Jolpica F1 API with 24-hour edge caching and a
+ * /api/f1/* — proxies the Jolpica F1 season schedules (current or one season)
+ * with 24-hour edge caching and a
  * 30-day last-known-good copy served when Jolpica fails.
  *
  * The last-known-good copy of a season schedule is also kept in Workers KV
@@ -49,6 +50,22 @@ export function isKvSchedulePath(apiPath, now = Date.now()) {
   if (!match) return false;
   const year = new Date(now).getUTCFullYear();
   return Math.abs(Number(match[1]) - year) <= 1;
+}
+
+// Jolpica's data starts with the 1950 season.
+const FIRST_F1_SEASON = 1950;
+
+/**
+ * The schedules the client asks for: `current` and a single season, with or
+ * without `.json`. Seasons run from 1950 to next year, which the client asks
+ * for once this season is over.
+ */
+export function isSeasonSchedulePath(apiPath, now = Date.now()) {
+  const match = /^(current|\d{4})(?:\.json)?$/.exec(apiPath);
+  if (!match) return false;
+  if (match[1] === 'current') return true;
+  const season = Number(match[1]);
+  return season >= FIRST_F1_SEASON && season <= new Date(now).getUTCFullYear() + 1;
 }
 
 /**
@@ -295,6 +312,13 @@ export async function handleApiRequest(request, env, ctx, url) {
   const validatedOrError = validateApiPath(request, rawPath);
   if (validatedOrError instanceof Response) return validatedOrError;
   const apiPath = validatedOrError;
+
+  // SEC: Only season schedules are proxied. Any other path would let a script
+  // cycle unique paths past the cache, so every request reaches Jolpica from
+  // Cloudflare's shared addresses and pushes it into rate-limiting the site.
+  if (!isSeasonSchedulePath(apiPath)) {
+    return createErrorResponse(request, 404, 'Unknown F1 API path');
+  }
 
   // Build upstream URL
   const upstreamUrl = `https://api.jolpi.ca/ergast/f1/${apiPath}`;

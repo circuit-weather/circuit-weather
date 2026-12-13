@@ -105,7 +105,7 @@ describe('Worker Edge Cases', () => {
             expect(response.headers.get('Vary')).toBe('Origin');
         });
 
-        it('reflects localhost and preview allowed origins', async () => {
+        it('reflects localhost but not the retired Pages preview origin', async () => {
             const localhostReq = createRequest('/api/f1/current', {
                 method: 'OPTIONS',
                 headers: { Origin: 'http://localhost:3000' },
@@ -119,8 +119,9 @@ describe('Worker Edge Cases', () => {
                 headers: { Origin: 'https://preview-123.circuit-weather.pages.dev' },
             });
             const previewRes = await workerModule.fetch(previewReq, env, ctx);
-            expect(previewRes.headers.get('Access-Control-Allow-Origin')).toBe('https://preview-123.circuit-weather.pages.dev');
-            expect(previewRes.headers.get('Vary')).toBe('Origin');
+            // The app runs on Workers now; nobody owns the Pages project, so its
+            // subdomain must not be trusted.
+            expect(previewRes.headers.get('Access-Control-Allow-Origin')).toBeNull();
         });
 
         it('does not set CORS headers for disallowed origins', async () => {

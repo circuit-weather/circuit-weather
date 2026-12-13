@@ -122,9 +122,9 @@ describe('Worker Security Utils', () => {
       expect(checkRequestSource(req, PROD_URL)).toBe(true);
     });
 
-    it('allows a Referer on a legitimate preview domain', () => {
+    it('blocks a Referer on the retired Pages preview domain', () => {
       const req = createRequest({ Referer: 'https://feature-branch.circuit-weather.pages.dev/app' });
-      expect(checkRequestSource(req, PROD_URL)).toBe(true);
+      expect(checkRequestSource(req, PROD_URL)).toBe(false);
     });
 
     // --- Origin + Referer combinations (both checks must agree) ---
@@ -234,8 +234,8 @@ describe('Worker Security Utils', () => {
       expect(getAllowedOrigin(req)).toBe(null);
     });
 
-    it('allows legitimate preview domains with subdomains and optional ports', () => {
-      const validOrigins = [
+    it('no longer trusts the retired Pages preview domains', () => {
+      const retiredOrigins = [
         'https://circuit-weather.pages.dev',
         'https://feature-branch.circuit-weather.pages.dev',
         'https://v1.feature.circuit-weather.pages.dev',
@@ -243,10 +243,10 @@ describe('Worker Security Utils', () => {
       ];
       const targetUrl = PROD_URL;
 
-      for (const origin of validOrigins) {
+      for (const origin of retiredOrigins) {
         const req = createRequest({ 'Origin': origin });
-        expect(checkRequestSource(req, targetUrl)).toBe(true);
-        expect(getAllowedOrigin(req)).toBe(origin);
+        expect(checkRequestSource(req, targetUrl)).toBe(false);
+        expect(getAllowedOrigin(req)).toBeNull();
       }
     });
   });

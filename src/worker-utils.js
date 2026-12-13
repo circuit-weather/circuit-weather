@@ -5,7 +5,6 @@ export const VALID_TRACK_ID_REGEX = /^[a-z0-9-]+$/;
 const PRODUCTION_DOMAIN = 'https://circuit-weather.racing';
 const ALLOWED_ORIGIN_LOCALHOST_REGEX = /^http:\/\/localhost(?::\d+)?$/;
 const ALLOWED_ORIGIN_127_REGEX = /^http:\/\/127\.0\.0\.1(?::\d+)?$/;
-const ALLOWED_PREVIEW_REGEX = /^https:\/\/(?:[a-zA-Z0-9-]+\.)*circuit-weather\.pages\.dev(?::\d+)?$/;
 export const DOTFILE_REGEX = /(?:^|\/)\./;
 
 /**
@@ -70,8 +69,7 @@ export function getAllowedOrigin(request) {
   if (
     origin === PRODUCTION_DOMAIN ||
     ALLOWED_ORIGIN_LOCALHOST_REGEX.test(origin) ||
-    ALLOWED_ORIGIN_127_REGEX.test(origin) ||
-    ALLOWED_PREVIEW_REGEX.test(origin)
+    ALLOWED_ORIGIN_127_REGEX.test(origin)
   ) {
     return origin;
   }
@@ -125,8 +123,7 @@ export function checkRequestSource(request, requestUrl) {
     else if (
       origin !== PRODUCTION_DOMAIN &&
       !ALLOWED_ORIGIN_LOCALHOST_REGEX.test(origin) &&
-      !ALLOWED_ORIGIN_127_REGEX.test(origin) &&
-      !ALLOWED_PREVIEW_REGEX.test(origin)
+      !ALLOWED_ORIGIN_127_REGEX.test(origin)
     ) {
       return false; // Invalid Origin
     }
@@ -148,8 +145,7 @@ export function checkRequestSource(request, requestUrl) {
     // 3b. Check regexes against extracted referer origin
     else if (
       ALLOWED_ORIGIN_LOCALHOST_REGEX.test(refererOrigin) ||
-      ALLOWED_ORIGIN_127_REGEX.test(refererOrigin) ||
-      ALLOWED_PREVIEW_REGEX.test(refererOrigin)
+      ALLOWED_ORIGIN_127_REGEX.test(refererOrigin)
     ) {
       // Allowed
     } else {
