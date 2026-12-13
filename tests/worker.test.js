@@ -203,7 +203,7 @@ describe("Worker Logic", () => {
         }),
       );
 
-      const req = createRequest("/api/f1/nonexistent");
+      const req = createRequest("/api/f1/1999.json");
       const res = await worker.fetch(req, global.env, global.ctx);
 
       expect(res.status).toBe(404);

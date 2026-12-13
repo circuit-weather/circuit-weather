@@ -71,9 +71,9 @@ describe('Worker Utils - checkRequestSource (Hotlink & CSRF Protection)', () => 
       expect(checkRequestSource(req127, PROD_URL)).toBe(true);
     });
 
-    it('allows requests from Cloudflare Pages preview domains', () => {
+    it('blocks requests from the retired Cloudflare Pages preview domains', () => {
       const req = createRequest({ Origin: 'https://preview-123.circuit-weather.pages.dev' });
-      expect(checkRequestSource(req, PROD_URL)).toBe(true);
+      expect(checkRequestSource(req, PROD_URL)).toBe(false);
     });
 
     it('blocks requests from invalid / untrusted Origin', () => {
@@ -109,9 +109,9 @@ describe('Worker Utils - checkRequestSource (Hotlink & CSRF Protection)', () => 
       expect(checkRequestSource(req127, PROD_URL)).toBe(true);
     });
 
-    it('allows Referer from Cloudflare Pages preview domains', () => {
+    it('blocks Referer from the retired Cloudflare Pages preview domains', () => {
       const req = createRequest({ Referer: 'https://branch-feat.circuit-weather.pages.dev/preview' });
-      expect(checkRequestSource(req, PROD_URL)).toBe(true);
+      expect(checkRequestSource(req, PROD_URL)).toBe(false);
     });
 
     it('blocks requests with invalid / untrusted Referer', () => {
