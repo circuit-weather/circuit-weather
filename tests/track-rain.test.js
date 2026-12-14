@@ -83,6 +83,28 @@ describe('TrackRain', () => {
         expect(loadPixels).toHaveBeenCalledTimes(6);
     });
 
+    it('does not start a second read of frames already being read', async () => {
+        const loadPixels = tilesWithDbz({ b: 35, c: 35, d: 0 });
+        const onChange = vi.fn();
+        const rain = new TrackRain({ onChange, loadPixels, now: () => NOW });
+        rain.setLocation(-37.85, 144.97);
+
+        // Overlapping radar loads report the same metadata while the first read runs
+        rain.setMetadata(metadata());
+        rain.setMetadata(metadata());
+        await flush();
+        expect(loadPixels).toHaveBeenCalledTimes(3);
+        expect(onChange.mock.calls).toEqual([[null], [{ state: 'raining-easing', minutes: 20 }]]);
+
+        // A read dropped by a cleared circuit is started afresh
+        rain.setLocation(51.5, -0.1);
+        rain.setLocation(null, null);
+        rain.setLocation(51.5, -0.1);
+        await flush();
+        expect(loadPixels).toHaveBeenCalledTimes(9);
+        expect(onChange).toHaveBeenLastCalledWith({ state: 'raining-easing', minutes: 20 });
+    });
+
     it('reports nothing without LibreWXR, a nowcast, observed frames or a circuit', async () => {
         const loadPixels = tilesWithDbz({});
         const onChange = vi.fn();
