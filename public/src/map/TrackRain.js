@@ -24,6 +24,8 @@ export class TrackRain {
         this.metadata = null;
         this.readings = null;
         this.readingsKey = null;
+        // Key of the read in progress, so a repeat of it isn't started again
+        this.pendingKey = null;
         this.requestId = 0;
     }
 
@@ -53,6 +55,7 @@ export class TrackRain {
         const frames = this.framesToRead();
         if (!frames) {
             this.requestId++;
+            this.pendingKey = null;
             this.readings = null;
             this.readingsKey = null;
             this.onChange(null);
@@ -65,8 +68,12 @@ export class TrackRain {
             this.emit();
             return;
         }
+        // The same frames at the same circuit are already being read (e.g. two
+        // overlapping radar loads on page load): that read reports when it ends
+        if (key === this.pendingKey) return;
 
         const requestId = ++this.requestId;
+        this.pendingKey = key;
         const plan = samplePlan(lat, lon);
         let readings;
         try {
@@ -76,6 +83,7 @@ export class TrackRain {
             })));
         } catch (error) {
             if (requestId !== this.requestId) return;
+            this.pendingKey = null;
             console.error('Failed to read radar at the track:', error);
             this.readings = null;
             this.readingsKey = null;
@@ -84,6 +92,7 @@ export class TrackRain {
         }
         if (requestId !== this.requestId) return;
 
+        this.pendingKey = null;
         this.readings = readings;
         this.readingsKey = key;
         this.emit();
@@ -122,6 +131,7 @@ export class TrackRain {
 
     destroy() {
         this.requestId++;
+        this.pendingKey = null;
         this.onChange = () => {};
     }
 

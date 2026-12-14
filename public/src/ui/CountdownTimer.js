@@ -71,7 +71,11 @@ export class CountdownTimer {
             this.ui.timer.setAttribute('aria-label', accessibleText);
             this.ui.timer.setAttribute('datetime', isoDuration);
         }
-        if (this.ui.session) this.ui.session.textContent = this.sessionName;
+        // The name is fixed for a countdown: rewriting it every second only
+        // replaces the text node with an identical one
+        if (this.ui.session && this.ui.session.textContent !== this.sessionName) {
+            this.ui.session.textContent = this.sessionName;
+        }
     }
 
     getAccessibleDuration(diff) {
