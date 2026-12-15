@@ -430,7 +430,9 @@ body {
     gap: var(--spacing-sm);
 }
 
-.alerts-more {
+/* .link-button's `font: inherit` comes later, so match it with both classes
+   or this size and weight are lost */
+.link-button.alerts-more {
     margin-top: var(--spacing-sm);
     font-size: 0.75rem;
     font-weight: 500;
@@ -587,6 +589,7 @@ body {
 }
 
 .unit-option {
+    min-height: 1.5rem;
     padding: 0.25rem 0.75rem;
     font-size: 0.75rem;
     font-weight: 500;
@@ -1742,7 +1745,10 @@ body {
         font-size: 0.8rem;
     }
 
+    /* The two buttons touch, so each needs a full-size touch target */
     .unit-option {
+        min-width: 2.25rem;
+        min-height: 1.75rem;
         padding: 0.2rem 0.5rem;
         font-size: 0.7rem;
     }
