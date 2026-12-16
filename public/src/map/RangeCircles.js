@@ -11,7 +11,6 @@ export class RangeCircles {
         this.unit = this.getInitialUnit();
         this.center = null;
         this.currentSteps = null;
-        this.centerMarker = null;
         // Bolt Optimization: Cache range color to avoid getComputedStyle thrashing
         this.rangeColor = this.resolveRangeColor();
         this.bindEvents();
@@ -411,7 +410,6 @@ export class RangeCircles {
 
         this.circles = [];
         this.labels = [];
-        this.centerMarker = null;
     }
 
     updateVisibility() {
