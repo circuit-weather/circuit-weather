@@ -472,11 +472,6 @@ three separate attempts at splitting one function, and three sets of tests for
 one endpoint — eleven of the thirty rejected pull requests were duplicates of
 another open one.
 
-`.github/workflows/overlapping-pr-check.yml` comments on a pull request when
-another open one edits the same files. It does not block anything; overlap is
-normal on a busy branch. Treat it as a prompt to check whether the two are doing
-the same work, and to close the weaker one before both reach review.
-
 ## Reporting "no change needed"
 
 Finding that a task needs no code change is a complete result. Report it and
