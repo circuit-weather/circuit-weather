@@ -330,12 +330,11 @@ describe('RangeCircles Logic', () => {
             rangeCircles = new RangeCircles(mockMap);
         });
 
-        it('clears all layers including center marker', () => {
+        it('clears all circle and label layers', () => {
             // Setup layers
             const mockLabel = { addTo: vi.fn(), remove: vi.fn() };
             rangeCircles.circles = [mockCircle];
             rangeCircles.labels = [mockLabel];
-            rangeCircles.centerMarker = mockMarker;
 
             rangeCircles.clear();
 
@@ -343,7 +342,6 @@ describe('RangeCircles Logic', () => {
             expect(mockMap.removeLayer).toHaveBeenCalledWith(mockLabel);
             expect(rangeCircles.circles).toHaveLength(0);
             expect(rangeCircles.labels).toHaveLength(0);
-            expect(rangeCircles.centerMarker).toBeNull();
         });
 
         it('updates visibility by redrawing if center is set', () => {

@@ -174,9 +174,10 @@ body {
 }
 
 .theme-toggle {
-    display: flex;
-    align-items: center;
+    display: grid;
+    place-items: center;
     justify-content: center;
+    overflow: hidden;
     width: 2rem;
     height: 2rem;
     border: none;
@@ -189,12 +190,6 @@ body {
 
 .theme-toggle:hover {
     background: var(--color-surface-elevated);
-}
-
-.theme-toggle {
-    display: grid;
-    place-items: center;
-    overflow: hidden;
 }
 
 .theme-toggle svg {
