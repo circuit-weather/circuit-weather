@@ -110,7 +110,7 @@ circuit-weather/
 │       └── config.js      # /api/config
 ├── docs/
 │   └── thesportsdb-data-checklist.md # TheSportsDB fields each non-F1 series needs, and how to add a series
-├── .github/workflows/  # CI (tests + coverage), the scans and PR checks described below, and the Claude Code / opencode agent workflows
+├── .github/workflows/  # CI (tests + coverage), the scans described below, and the Claude Code / opencode agent workflows
 ├── tests/              # Unit tests (vitest)
 ├── vitest.config.js    # Test setup and coverage thresholds
 ├── wrangler.toml       # Cloudflare config

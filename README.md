@@ -7,7 +7,7 @@ Live site: **https://circuit-weather.racing**
 ![HTML](https://img.shields.io/badge/-HTML-E34F26)
 ![CSS](https://img.shields.io/badge/-CSS-1572B6)
 
-Circuit Weather is a weather radar for motorsport fans. It shows live rain radar over the circuit for every round of the Formula 1 calendar, so you can see what the weather is doing during a race weekend.
+Circuit Weather is a weather radar for motorsport fans. It shows live rain radar over the circuit for every round of Formula 1 and ten other series, so you can see what the weather is doing during a race weekend.
 
 This web app is completely and unashamedly vibe coded, previously using Google Antigravity, Google Jules and OpenCode, and now using Claude Code. The site is an exploration of what these tools can do, built entirely for fun.
 
