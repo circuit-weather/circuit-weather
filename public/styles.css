@@ -17,6 +17,8 @@
     /* Light blue for forecast */
     --color-primary: #e10600;
     --color-primary-hover: #b30500;
+    /* Primary red as text and icons; the dark theme lightens it to stay readable */
+    --color-primary-text: #e10600;
     --color-range-circle: #e10600;
     --color-wind-flow: rgba(2, 132, 199, 0.7);
 
@@ -71,6 +73,7 @@
     --color-forecast-track: #2563eb;
     --color-forecast-text: #93c5fd;
     --color-live-text: #ff6b5b;
+    --color-primary-text: #ff6b5b;
     /* Dark blue for forecast */
     --sidebar-bg: rgba(30, 41, 59, 0.92);
     --color-range-circle: #ff6b5b;
@@ -278,6 +281,7 @@ body {
     border-radius: var(--radius-md);
     padding: var(--spacing-sm);
     padding-right: 2rem;
+    text-overflow: ellipsis;
     font-family: inherit;
     font-size: 0.875rem;
     color: var(--color-text);
@@ -479,7 +483,7 @@ body {
 
 .alert-item summary:hover,
 .alert-link:hover {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
 }
 
 .alert-popup .alert-link {
@@ -921,12 +925,12 @@ body {
 
 .language-item:hover {
     background: var(--color-bg);
-    color: var(--color-primary);
+    color: var(--color-primary-text);
 }
 
 .language-item.active {
     font-weight: 700;
-    color: var(--color-primary);
+    color: var(--color-primary-text);
 }
 
 .language-item:focus-visible {
@@ -943,7 +947,7 @@ body {
 }
 
 .sidebar-footer a:hover {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
 }
 
 .link-button {
@@ -958,7 +962,7 @@ body {
 }
 
 .link-button:hover {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
 }
 
 .link-button:focus-visible {
@@ -1051,7 +1055,7 @@ body {
     background: var(--sidebar-bg) !important;
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
-    color: var(--color-primary) !important;
+    color: var(--color-primary-text) !important;
     border: 1px solid var(--color-border) !important;
     border-radius: var(--radius-md) !important;
     width: 2.75rem !important;
@@ -1353,7 +1357,7 @@ body {
 .error-icon {
     display: grid;
     place-items: center;
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     width: 24px;
     height: 24px;
 }
@@ -1378,7 +1382,7 @@ body {
     font-variant-numeric: tabular-nums;
     font-size: 0.75rem;
     font-weight: 700;
-    color: var(--color-primary);
+    color: var(--color-primary-text);
 }
 
 /* ===================================
@@ -2133,7 +2137,7 @@ body {
     font-size: 1.25rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     margin: 4px 0;
 }
 
@@ -2368,7 +2372,7 @@ body {
 }
 
 .privacy-modal-content a {
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     text-decoration: none;
 }
 
@@ -2549,7 +2553,7 @@ button:disabled,
 .error-state .error-icon {
     width: 3rem;
     height: 3rem;
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     margin-bottom: var(--spacing-md);
     background: rgba(225, 6, 0, 0.1);
     border-radius: var(--radius-full);
@@ -2593,7 +2597,7 @@ button:disabled,
 .retry-btn:hover {
     border-color: var(--color-primary);
     background: var(--color-surface-elevated);
-    color: var(--color-primary);
+    color: var(--color-primary-text);
 }
 
 .retry-btn:focus-visible {
