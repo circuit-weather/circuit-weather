@@ -24,7 +24,7 @@ Circuit Weather 是一个开源网站应用，用于显示 赛车运动赛道的
 
 网站部署在 **Cloudflare Workers**。
 
-- **隐私代理:** F1 赛历、赛道布局、Leaflet 资源、Mapbox GL JS 资源、雷达元数据和天气预警 (LibreWXR，RainViewer 作为备用) 通过 Worker 代理。雷达和卫星地图瓦片直接从 LibreWXR 或 RainViewer 加载 (见下文)。
+- **隐私代理:** 赛历、赛道布局、Leaflet 资源、Mapbox GL JS 资源、雷达元数据和天气预警 (LibreWXR，RainViewer 作为备用) 通过 Worker 代理。雷达和卫星地图瓦片直接从 LibreWXR 或 RainViewer 加载 (见下文)。
 - **边缘缓存:** API 响应在边缘节点缓存，以降低带宽和上游负载。
 - **处理数据:** Cloudflare 会处理 IP 与请求元数据以完成分发和安全防护。
 - **Web Analytics：** 我们使用 Cloudflare Web Analytics 统计访问量并测量页面加载速度。它不设置 Cookie，不使用你的 IP 地址或浏览器信息来识别你或生成指纹，只提供汇总数据（如页面浏览量、访问的页面、浏览器类型、国家/地区和加载时间）。

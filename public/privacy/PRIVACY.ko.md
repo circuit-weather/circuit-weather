@@ -24,7 +24,7 @@ Circuit Weather는 모터스포츠 서킷의 실시간 기상 레이더를 표�
 
 이 웹사이트는 **Cloudflare Workers**(Static Assets 사용)에서 호스팅되며, 웹사이트 제공과 API 구동을 모두 담당합니다.
 
-- **프라이버시 프록시:** F1 일정, 트랙 레이아웃, Leaflet 에셋, Mapbox GL JS 에셋, 레이더 메타데이터 및 기상 특보(LibreWXR, 예비로 RainViewer) 요청은 저희 Cloudflare Worker를 통해 프록시됩니다. 레이더 및 위성 지도 타일은 LibreWXR 또는 RainViewer에서 직접 불러옵니다(아래 참조).
+- **프라이버시 프록시:** 레이스 일정, 트랙 레이아웃, Leaflet 에셋, Mapbox GL JS 에셋, 레이더 메타데이터 및 기상 특보(LibreWXR, 예비로 RainViewer) 요청은 저희 Cloudflare Worker를 통해 프록시됩니다. 레이더 및 위성 지도 타일은 LibreWXR 또는 RainViewer에서 직접 불러옵니다(아래 참조).
 - **고급 캐싱:** API 응답은 엣지에 캐시되어 대역폭 사용량과 원본 서버 부하를 줄입니다.
 - **처리되는 데이터:** Cloudflare는 사이트 제공 및 보호를 위해 IP 주소와 요청 메타데이터를 처리합니다.
 - **Web Analytics:** 방문 수를 세고 페이지 로딩 속도를 측정하기 위해 Cloudflare Web Analytics를 사용합니다. 쿠키를 설정하지 않으며, IP 주소나 브라우저 정보를 사용자 식별이나 핑거프린팅에 사용하지 않고, 합계(페이지뷰, 방문한 페이지, 브라우저 종류, 국가, 로딩 시간 등)만 제공합니다.

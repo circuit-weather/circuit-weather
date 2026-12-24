@@ -20,17 +20,17 @@ However, the application relies on third-party services and infrastructure which
 
 ### Cloudflare
 
-This website is hosted on **Cloudflare Workers** (using Static Assets), which serves both the website and powers its API.
+This website is hosted on **Cloudflare Workers** (using Static Assets), which serves both the website and its API.
 
-- **Privacy proxy:** Requests for race schedules, track layouts, Leaflet assets, Mapbox GL JS assets, radar metadata and weather warnings (LibreWXR, with RainViewer as a backup) are proxied through our Cloudflare Worker. Radar and satellite map tiles load directly from LibreWXR or RainViewer (see below).
-- **Advanced caching:** API responses are cached at the edge to minimize bandwidth usage and upstream load.
+- **Privacy proxy:** Requests for race schedules, track layouts, Leaflet assets, Mapbox GL JS assets, radar metadata and weather warnings (LibreWXR, with RainViewer as a backup) are proxied through our Cloudflare Worker, so these services don't see your IP address. Radar and satellite map tiles load directly from LibreWXR or RainViewer (see below).
+- **Caching:** API responses are cached on Cloudflare's servers to reduce data use and the load on the free community APIs we rely on.
 - **Data processed:** Cloudflare processes IP address and request metadata to deliver and protect the site.
 - **Web Analytics:** We use Cloudflare Web Analytics to count visits and measure how quickly pages load. It sets no cookies, does not use your IP address or browser details to identify or fingerprint you, and only reports totals (such as page views, pages visited, browser type, country and load times).
 - **Privacy policy:** [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/)
 
 ## Third-Party Services
 
-Your browser may connect directly to third-party services for maps, tiles, and widgets.
+Your browser connects directly to the services below for maps, tiles and widgets. They receive standard web request data (IP address and User Agent).
 
 ### Schedule Data
 
@@ -70,7 +70,7 @@ Your browser may connect directly to third-party services for maps, tiles, and w
 
 **Carto (OpenStreetMap)**
 
-- **Purpose:** Basemap tiles.
+- **Purpose:** Fallback base map tiles, used when Mapbox is unavailable.
 - **Data sent:** Your browser requests map images directly from Carto.
 - **Privacy policy:** [carto.com/privacy](https://carto.com/privacy/)
 

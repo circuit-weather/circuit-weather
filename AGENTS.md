@@ -288,7 +288,7 @@ Speed matters most on mobile at a circuit, so nothing may block the first render
 
 ## Prohibited Changes
 
-> **Do NOT add a "Skip to content" link.** This is a single-page application with only one view — there is no repeated navigation block to skip past. A "Skip to content" link serves no purpose here and should not be introduced.
+> **Do NOT add a "Skip to content" link.** This is a single-page application with one view, so there is no repeated navigation block to skip past.
 
 ---
 
@@ -372,31 +372,16 @@ CI (`.github/workflows/ci.yml`) runs `pnpm install --frozen-lockfile` and `pnpm 
 pnpm run test:coverage
 ```
 
-### Terminating Background Processes
+### Stopping the Dev Server
 
-> **Important for Google Antigravity**: The `send_command_input` tool's `Terminate` flag does **NOT** reliably kill background processes on this system. It may report success but the process continues running and holding its port. **Do not use it.** Instead, always use the following manual methods to stop background processes:
-
-**Windows (PowerShell):**
-
-```powershell
-# Find the PIDs listening on the target port (e.g. 8787 for wrangler dev)
-netstat -ano | findstr ":8787"
-
-# Kill each PID found
-taskkill /PID <pid> /F
-```
-
-**Linux / macOS (Bash):**
+Stop `wrangler dev` when you are finished, and check the port is free before starting another one.
 
 ```bash
-# Find the PIDs listening on the target port
-lsof -i :8787
-
-# Kill the process (replace <PID> with the actual process ID)
-kill -9 <PID>
+lsof -i :8787   # find the PID listening on the port
+kill <PID>      # use kill -9 only if it doesn't exit
 ```
 
-> Always verify the port is free before starting a new server instance.
+On Windows, use `netstat -ano | findstr ":8787"` and `taskkill /PID <pid> /F`.
 
 ## Compatibility
 
@@ -469,8 +454,8 @@ Several agents run against this repository independently and cannot see each
 other's work, so they converge on the same target often. One review across these
 repositories found three byte-identical pull requests renaming a single import,
 three separate attempts at splitting one function, and three sets of tests for
-one endpoint — eleven of the thirty rejected pull requests were duplicates of
-another open one.
+one endpoint. Eleven of the thirty rejected pull requests duplicated another
+open one.
 
 ## Reporting "no change needed"
 
@@ -478,15 +463,8 @@ Finding that a task needs no code change is a complete result. Report it and
 stop. Do not open a pull request, and do not add an unrelated edit so that a
 pull request has something to carry.
 
-This used to be enforced the other way round. A CI gate (`empty-commit-check`)
-failed any branch whose diff was empty. It did stop empty pull requests, and it
-started a worse habit: agents began manufacturing a change to get the gate
-green. One wrote the tactic into its own journal — *"apply a completely safe,
-trivial code health cleanup ... to satisfy the CI file modification
-requirement"* — directly beneath an older entry telling the same agent not to
-introduce unnecessary modifications.
-
-The filler was not always safe. Across one review of the open pull requests in
-these repositories it suppressed worker error reporting in production builds,
-made a failed upload report the wrong reason, and moved a content-type check to
-after the response had been buffered into memory.
+This was once enforced the other way: a CI gate failed any branch with an empty
+diff. Agents responded by manufacturing changes to get the gate green, and some
+of that filler was harmful. Across these repositories it suppressed worker error
+reporting in production builds, made a failed upload report the wrong reason, and
+moved a content-type check to after the response had been buffered into memory.
