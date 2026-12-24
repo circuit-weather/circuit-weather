@@ -366,7 +366,6 @@ export class WeatherRadar {
             framePath: frame.path,
             frameUrl: frame.url,
             isForecast: frame.isForecast === true,
-            isLoaded: false,
             events: {},
 
             setOpacity: (opacity) => {
@@ -430,7 +429,6 @@ export class WeatherRadar {
 
             // Fire load event when Mapbox finishes rendering this source
             map.once('idle', () => {
-                this.isLoaded = true;
                 if (layerProxy.events['load']) layerProxy.events['load']();
             });
         }
