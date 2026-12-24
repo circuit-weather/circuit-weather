@@ -24,7 +24,7 @@ La aplicación depende de servicios de terceros e infraestructura que pueden pro
 
 El sitio está alojado en **Cloudflare Workers**.
 
-- **Proxy de privacidad:** Las peticiones de calendario F1, trazados, recursos Leaflet, recursos Mapbox GL JS, metadatos de radar y avisos meteorológicos (LibreWXR, con RainViewer como respaldo) pasan por nuestro Worker. Los tiles de radar y satélite se cargan directamente desde LibreWXR o RainViewer (ver abajo).
+- **Proxy de privacidad:** Las peticiones de calendarios de carreras, trazados, recursos Leaflet, recursos Mapbox GL JS, metadatos de radar y avisos meteorológicos (LibreWXR, con RainViewer como respaldo) pasan por nuestro Worker. Los tiles de radar y satélite se cargan directamente desde LibreWXR o RainViewer (ver abajo).
 - **Caché avanzada:** Las respuestas API se cachean en el borde para reducir tráfico y carga en servicios externos.
 - **Datos procesados:** Cloudflare procesa IP y metadatos de petición para entregar y proteger el sitio.
 - **Web Analytics:** Usamos Cloudflare Web Analytics para contar visitas y medir la velocidad de carga de las páginas. No instala cookies, no usa tu dirección IP ni los datos de tu navegador para identificarte o crear una huella digital, y solo ofrece totales (como páginas vistas, páginas visitadas, tipo de navegador, país y tiempos de carga).

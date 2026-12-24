@@ -24,7 +24,7 @@ Az alkalmazás azonban harmadik féltől származó szolgáltatásokra és infra
 
 Ez a weboldal a **Cloudflare Workers** szolgáltatáson (Static Assets használatával) fut, amely a weboldalt szolgálja ki és az API-t is működteti.
 
-- **Adatvédelmi proxy:** Az F1-es naptár, a pályarajzok, a Leaflet eszközök, a Mapbox GL JS eszközök, a radar metaadatok és az időjárási figyelmeztetések (LibreWXR, tartalékként RainViewer) kéréseit a Cloudflare Workerünk proxizza. A radar- és műholdas csempék közvetlenül a LibreWXR-ről vagy a RainViewerről töltődnek be (lásd lent).
+- **Adatvédelmi proxy:** A versenynaptárak, a pályarajzok, a Leaflet eszközök, a Mapbox GL JS eszközök, a radar metaadatok és az időjárási figyelmeztetések (LibreWXR, tartalékként RainViewer) kéréseit a Cloudflare Workerünk proxizza. A radar- és műholdas csempék közvetlenül a LibreWXR-ről vagy a RainViewerről töltődnek be (lásd lent).
 - **Fejlett gyorsítótárazás:** Az API-válaszokat a peremen (edge) gyorsítótárazzuk a sávszélesség-használat és a feltöltési terhelés minimalizálása érdekében.
 - **Feldolgozott adatok:** A Cloudflare feldolgozza az IP-címeket és a kérések metaadatait a weboldal kézbesítése és védelme érdekében.
 - **Web Analytics:** A Cloudflare Web Analytics szolgáltatással számoljuk a látogatásokat és mérjük az oldalak betöltési sebességét. Nem helyez el sütiket, nem használja az IP-címedet vagy a böngésződ adatait azonosításra vagy ujjlenyomat készítésére, és csak összesített adatokat ad (például oldalmegtekintések, meglátogatott oldalak, böngésző típusa, ország és betöltési idők).
