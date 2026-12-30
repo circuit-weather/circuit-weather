@@ -1,5 +1,6 @@
 import { CIRCUIT_MAP, CONFIG } from '../config.js';
 import { noteApiResponse } from '../utils/apiStatus.js';
+import { getRangeCircleColor } from '../utils/themeColor.js';
 
 export class TrackLayer {
     constructor(map) {
@@ -11,7 +12,7 @@ export class TrackLayer {
         // Used to place the map when the schedule has no coordinates (OpenF1 fallback).
         this.centerCache = new Map();
         // Bolt Optimization: Cache track color to avoid getComputedStyle thrashing
-        this.trackColor = this.resolveTrackColor();
+        this.trackColor = getRangeCircleColor();
         this.currentWeight = null;
         this.appliedTrackColor = null;
         this.bindEvents();
@@ -36,18 +37,8 @@ export class TrackLayer {
         }
     }
 
-    resolveTrackColor() {
-        const style = getComputedStyle(document.documentElement);
-        const color = style.getPropertyValue('--color-range-circle').trim();
-        if (color) return color;
-
-        // Fallback if CSS variables are not yet loaded (e.g. during early init)
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        return isDark ? '#ff6b5b' : '#e10600';
-    }
-
     updateTheme() {
-        this.trackColor = this.resolveTrackColor();
+        this.trackColor = getRangeCircleColor();
         this.updateStyle();
     }
 

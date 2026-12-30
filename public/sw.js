@@ -11,7 +11,7 @@
  * - Network-only for API calls (weather data must be fresh)
  */
 
-const CACHE_VERSION = '1.7.1';
+const CACHE_VERSION = '1.7.2';
 const CACHE_PREFIX = 'circuit-weather-v';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
@@ -52,6 +52,7 @@ const APP_SHELL = [
     '/src/utils/storage.js',
     '/src/utils/wind.js',
     '/src/utils/geo.js',
+    '/src/utils/themeColor.js',
     '/favicon.svg',
     '/manifest.json',
     '/icon-192.png',
