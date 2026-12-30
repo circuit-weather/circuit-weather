@@ -2,6 +2,7 @@ import { SafeStorage } from '../utils/storage.js';
 import { usesImperialUnits } from '../utils/locale.js';
 import { i18n } from '../i18n/index.js';
 import { distanceMeters } from '../utils/geo.js';
+import { getRangeCircleColor } from '../utils/themeColor.js';
 
 export class RangeCircles {
     constructor(map) {
@@ -12,7 +13,7 @@ export class RangeCircles {
         this.center = null;
         this.currentSteps = null;
         // Bolt Optimization: Cache range color to avoid getComputedStyle thrashing
-        this.rangeColor = this.resolveRangeColor();
+        this.rangeColor = getRangeCircleColor();
         this.bindEvents();
         this.updateToggleUI();
     }
@@ -91,18 +92,8 @@ export class RangeCircles {
         }
     }
 
-    resolveRangeColor() {
-        const style = getComputedStyle(document.documentElement);
-        const color = style.getPropertyValue('--color-range-circle').trim();
-        if (color) return color;
-
-        // Fallback if CSS variables are not yet loaded (e.g. during early init)
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        return isDark ? '#ff6b5b' : '#e10600';
-    }
-
     updateTheme() {
-        this.rangeColor = this.resolveRangeColor();
+        this.rangeColor = getRangeCircleColor();
     }
 
     draw(center) {
