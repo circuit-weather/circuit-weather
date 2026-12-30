@@ -2466,21 +2466,15 @@ describe('CircuitWeatherApp Pure Methods', () => {
                 this.disconnect = vi.fn();
             });
 
-            let resizeCb = null;
             const origRo = global.ResizeObserver;
             let mockObserve = vi.fn();
-            global.ResizeObserver = vi.fn(function(cb) {
-                resizeCb = cb;
+            global.ResizeObserver = vi.fn(function() {
                 this.observe = mockObserve;
                 this.disconnect = vi.fn();
             });
 
-            let rafCb = null;
             const origRaf = global.requestAnimationFrame;
-            global.requestAnimationFrame = vi.fn(cb => {
-                rafCb = cb;
-                return 123;
-            });
+            global.requestAnimationFrame = vi.fn(() => 123);
 
             app.updateLayoutOffsets = vi.fn();
 
