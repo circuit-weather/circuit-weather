@@ -56,7 +56,7 @@ export class TrackLayer {
 
         const isMapbox = !this.map.hasLayer;
         const zoom = this.map.getZoom();
-        let weight = 4;
+        let weight;
 
         if (zoom >= 12) weight = 5;
         else if (zoom >= 10) weight = 4;
