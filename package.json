@@ -30,7 +30,7 @@
   },
   "pnpm": {
     "overrides": {
-      "miniflare>ws": "8.23.0"
+      "miniflare>ws": "8.23.4"
     }
   }
 }
