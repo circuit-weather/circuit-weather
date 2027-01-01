@@ -50,15 +50,17 @@ class MapWeatherWidgetClass {
   }
 
   _createMetric(key, iconSvgPath, valueClass, extraSpans = []) {
+    // A plain <div> is the only wrapper a <dl> allows around a <dt>/<dd> pair.
+    // Don't give it a role (e.g. role="group") or an aria-label: either one
+    // makes it an invalid child of the <dl>, and screen readers stop reading
+    // the list as term/value pairs. The <dt> already names the metric.
     const wrapper = document.createElement("div");
     wrapper.className = "weather-widget-metric";
-    wrapper.setAttribute("role", "group");
-    wrapper.setAttribute("aria-label", i18n.t(key));
-    wrapper.setAttribute("title", i18n.t(key));
 
     let attrKey = key;
     if (key === "weather.windSpeed") attrKey = "weather.wind";
-    wrapper.setAttribute("data-i18n-attr", `aria-label:${key},title:${attrKey}`);
+    wrapper.setAttribute("title", i18n.t(key));
+    wrapper.setAttribute("data-i18n-attr", `title:${attrKey}`);
 
     const dt = document.createElement("dt");
     dt.className = "sr-only";
