@@ -1,0 +1,53 @@
+name: OpenSSF Scorecard
+
+# Scores this repository's security practices with OpenSSF Scorecard: pinned
+# dependencies, token permissions, branch protection, dangerous workflow
+# patterns, signed releases, code review and more. Findings appear as
+# code-scanning alerts in the Security tab, and the score is published to the
+# public Scorecard API (https://scorecard.dev).
+#
+# Informational: this does not run on pull requests and cannot block a merge.
+# Alerts are triaged like other findings (see AGENTS.md).
+#
+# Publishing the score requires this file to stay within Scorecard's rules: no
+# top-level env or defaults, no top-level write permissions, and only approved
+# actions in the job (checkout, upload-artifact, upload-sarif, scorecard).
+
+on:
+  schedule:
+    - cron: "17 4 * * 1" # Mondays, 04:17 UTC
+  # Rescore when branch protection changes, since it is one of the checks.
+  branch_protection_rule:
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  analysis:
+    name: Scorecard analysis
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write # upload the results to code scanning
+      id-token: write # publish the results to the Scorecard API
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorecard-results
+          path: results.sarif
+          retention-days: 14
+
+      - uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          sarif_file: results.sarif
