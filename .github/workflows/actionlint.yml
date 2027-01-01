@@ -1,0 +1,51 @@
+name: Workflow lint (actionlint)
+
+# Checks every GitHub Actions workflow in this repository with actionlint:
+# syntax, expressions and their types, `needs:` and job outputs, action and
+# reusable-workflow inputs, runner labels, and the shell in `run:` steps (via
+# shellcheck, which the runner image includes). zizmor covers security; this
+# covers mistakes that make a workflow fail or misbehave. Any finding fails the
+# check.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    name: actionlint (all workflows)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A pinned release, checked against its published SHA-256 before use.
+      - name: Install actionlint
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          curl -sSLf -o actionlint.tar.gz \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  actionlint.tar.gz" | sha256sum -c -
+          tar -xzf actionlint.tar.gz -C "$RUNNER_TEMP" actionlint
+          rm actionlint.tar.gz
+
+      # Without shellcheck, actionlint silently skips the run: scripts, so
+      # make sure it is there rather than pass without checking them.
+      - name: Run actionlint
+        env:
+          # One GitHub annotation per finding, on the file and line.
+          ACTIONLINT_FORMAT: '{{range $err := .}}::error file={{$err.Filepath}},line={{$err.Line}},col={{$err.Column}},title=actionlint ({{$err.Kind}})::{{$err.Message}}\n{{end}}'
+        run: |
+          if ! command -v shellcheck >/dev/null; then
+            echo "::error::shellcheck is not installed on this runner."
+            exit 1
+          fi
+          shellcheck --version | sed -n 2p
+          "$RUNNER_TEMP/actionlint" -version | head -1
+          "$RUNNER_TEMP/actionlint" -format "$ACTIONLINT_FORMAT"
+          echo "No findings."
