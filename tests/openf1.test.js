@@ -101,7 +101,7 @@ describe('openf1', () => {
     describe('session datetime conversion', () => {
         const raceAt = (dateStart, gmtOffset) => scheduleFrom(
             [{ meeting_key: 1, meeting_name: 'Test GP', date_start: '2026-01-01T00:00:00Z' }],
-            [{ meeting_key: 1, session_type: 'Race', date_start: dateStart, gmt_offset: gmtOffset }],
+            [{ meeting_key: 1, session_name: 'Race', date_start: dateStart, gmt_offset: gmtOffset }],
         );
 
         it('converts a positive GMT offset to UTC', async () => {
@@ -190,11 +190,11 @@ describe('openf1', () => {
             },
         ];
         const sessions = [
-            { meeting_key: 1, session_type: 'Practice 1', date_start: '2026-03-20T11:30:00', gmt_offset: '03:00:00' },
-            { meeting_key: 1, session_type: 'Qualifying', date_start: '2026-03-21T15:00:00', gmt_offset: '03:00:00' },
-            { meeting_key: 1, session_type: 'Race',       date_start: '2026-03-22T15:00:00', gmt_offset: '03:00:00' },
-            { meeting_key: 2, session_type: 'Race',       date_start: '2026-04-19T17:00:00', gmt_offset: '03:00:00' },
-            { meeting_key: 99, session_type: 'Practice 1', date_start: '2026-02-26T07:00:00', gmt_offset: '03:00:00' },
+            { meeting_key: 1, session_name: 'Practice 1', date_start: '2026-03-20T11:30:00', gmt_offset: '03:00:00' },
+            { meeting_key: 1, session_name: 'Qualifying', date_start: '2026-03-21T15:00:00', gmt_offset: '03:00:00' },
+            { meeting_key: 1, session_name: 'Race',       date_start: '2026-03-22T15:00:00', gmt_offset: '03:00:00' },
+            { meeting_key: 2, session_name: 'Race',       date_start: '2026-04-19T17:00:00', gmt_offset: '03:00:00' },
+            { meeting_key: 99, session_name: 'Practice 1', date_start: '2026-02-26T07:00:00', gmt_offset: '03:00:00' },
         ];
 
         it('filters out non-race meetings and sorts by date', async () => {
@@ -216,7 +216,7 @@ describe('openf1', () => {
                 meeting_key: key, circuit_key: 0, meeting_name: name, date_start: start, ...extra,
             });
             const race = (key, date, extra = {}) => ({
-                meeting_key: key, session_type: 'Race', date_start: `${date}T15:00:00Z`, ...extra,
+                meeting_key: key, session_name: 'Race', date_start: `${date}T15:00:00Z`, ...extra,
             });
             const races = await scheduleFrom(
                 [
@@ -230,7 +230,7 @@ describe('openf1', () => {
                     race(4, '2026-04-12', { is_cancelled: true }),
                     // Cancelled at session level only
                     race(5, '2026-04-19', { is_cancelled: true }),
-                    { meeting_key: 6, session_type: 'Sprint', date_start: '2026-05-02T16:00:00Z', is_cancelled: true },
+                    { meeting_key: 6, session_name: 'Sprint', date_start: '2026-05-02T16:00:00Z', is_cancelled: true },
                     race(6, '2026-05-03', { is_cancelled: false }),
                 ],
             );
@@ -262,14 +262,14 @@ describe('openf1', () => {
         it('handles all possible session types correctly', async () => {
             const allSessionsMtg = [{ meeting_key: 10, meeting_name: 'Sprint Weekend GP', date_start: '2026-07-01T10:00:00' }];
             const allSessions = [
-                { meeting_key: 10, session_type: 'Practice 1', date_start: '2026-07-01T10:00:00Z', gmt_offset: null },
-                { meeting_key: 10, session_type: 'Practice 2', date_start: '2026-07-01T14:00:00Z', gmt_offset: null },
-                { meeting_key: 10, session_type: 'Practice 3', date_start: '2026-07-02T10:00:00Z', gmt_offset: null },
-                { meeting_key: 10, session_type: 'Sprint Shootout', date_start: '2026-07-02T14:00:00Z', gmt_offset: null },
-                { meeting_key: 10, session_type: 'Sprint Qualifying', date_start: '2026-07-02T16:00:00Z', gmt_offset: null },
-                { meeting_key: 10, session_type: 'Sprint', date_start: '2026-07-03T10:00:00Z', gmt_offset: null },
-                { meeting_key: 10, session_type: 'Qualifying', date_start: '2026-07-03T14:00:00Z', gmt_offset: null },
-                { meeting_key: 10, session_type: 'Race', date_start: '2026-07-04T15:00:00Z', gmt_offset: null },
+                { meeting_key: 10, session_name: 'Practice 1', date_start: '2026-07-01T10:00:00Z', gmt_offset: null },
+                { meeting_key: 10, session_name: 'Practice 2', date_start: '2026-07-01T14:00:00Z', gmt_offset: null },
+                { meeting_key: 10, session_name: 'Practice 3', date_start: '2026-07-02T10:00:00Z', gmt_offset: null },
+                { meeting_key: 10, session_name: 'Sprint Shootout', date_start: '2026-07-02T14:00:00Z', gmt_offset: null },
+                { meeting_key: 10, session_name: 'Sprint Qualifying', date_start: '2026-07-02T16:00:00Z', gmt_offset: null },
+                { meeting_key: 10, session_name: 'Sprint', date_start: '2026-07-03T10:00:00Z', gmt_offset: null },
+                { meeting_key: 10, session_name: 'Qualifying', date_start: '2026-07-03T14:00:00Z', gmt_offset: null },
+                { meeting_key: 10, session_name: 'Race', date_start: '2026-07-04T15:00:00Z', gmt_offset: null },
             ];
             const races = await scheduleFrom(allSessionsMtg, allSessions);
             const race = races[0];
@@ -285,12 +285,35 @@ describe('openf1', () => {
             expect(race.time).toBe('15:00:00Z');
         });
 
+        // As OpenF1 really sends them: session_type is only the kind of session
+        it('tells sessions apart by session_name, not session_type', async () => {
+            const at = (session_name, session_type, date_start) => ({ meeting_key: 1, session_name, session_type, date_start });
+            const [race] = await scheduleFrom(
+                [{ meeting_key: 1, circuit_key: 153, meeting_name: 'Sprint GP', date_start: '2027-03-12T11:30:00+00:00' }],
+                [
+                    at('Practice 1', 'Practice', '2027-03-12T11:30:00+00:00'),
+                    at('Sprint Qualifying', 'Qualifying', '2027-03-12T15:30:00+00:00'),
+                    at('Race', 'Race', '2027-03-14T15:00:00+00:00'),
+                    at('Sprint', 'Race', '2027-03-13T12:00:00+00:00'),
+                    at('Qualifying', 'Qualifying', '2027-03-13T16:00:00+00:00'),
+                ],
+            );
+            expect(race).toMatchObject({
+                date: '2027-03-14', time: '15:00:00Z',
+                FirstPractice: { date: '2027-03-12', time: '11:30:00Z' },
+                SprintQualifying: { date: '2027-03-12', time: '15:30:00Z' },
+                Sprint: { date: '2027-03-13', time: '12:00:00Z' },
+                Qualifying: { date: '2027-03-13', time: '16:00:00Z' },
+                Circuit: { circuitId: 'madring' },
+            });
+        });
+
         it('skips sessions with null date_start or gmt_offset', async () => {
             const mtgs = [{ meeting_key: 3, meeting_name: 'Test GP', circuit_short_name: 'Sakhir', location: 'Sakhir', country_name: 'Bahrain', date_start: '2026-05-01T12:00:00' }];
             const sess = [
-                { meeting_key: 3, session_type: 'Practice 1', date_start: null, gmt_offset: '03:00:00' },
-                { meeting_key: 3, session_type: 'Qualifying', date_start: '2026-05-02T15:00:00', gmt_offset: null },
-                { meeting_key: 3, session_type: 'Race', date_start: '2026-05-03T15:00:00', gmt_offset: '03:00:00' },
+                { meeting_key: 3, session_name: 'Practice 1', date_start: null, gmt_offset: '03:00:00' },
+                { meeting_key: 3, session_name: 'Qualifying', date_start: '2026-05-02T15:00:00', gmt_offset: null },
+                { meeting_key: 3, session_name: 'Race', date_start: '2026-05-03T15:00:00', gmt_offset: '03:00:00' },
             ];
             const races = await scheduleFrom(mtgs, sess);
             expect(races).toHaveLength(1);
@@ -307,7 +330,7 @@ describe('openf1', () => {
 
         it('leaves circuitId null for an unknown circuit', async () => {
             const unknown = [{ meeting_key: 5, meeting_name: 'Mystery GP', circuit_short_name: 'Atlantis', date_start: '2026-05-01T12:00:00' }];
-            const unknownSessions = [{ meeting_key: 5, session_type: 'Race', date_start: '2026-05-01T12:00:00', gmt_offset: '00:00:00' }];
+            const unknownSessions = [{ meeting_key: 5, session_name: 'Race', date_start: '2026-05-01T12:00:00', gmt_offset: '00:00:00' }];
             const races = await scheduleFrom(unknown, unknownSessions);
             expect(races[0].Circuit.circuitId).toBeNull();
         });
@@ -323,7 +346,7 @@ describe('openf1', () => {
     describe('fetchOpenF1Schedule', () => {
         it('fetches meetings + sessions and returns transformed races', async () => {
             const meetings = [{ meeting_key: 1, circuit_key: 63, meeting_name: 'Bahrain Grand Prix', circuit_short_name: 'Sakhir', location: 'Sakhir', country_name: 'Bahrain', date_start: '2026-03-20T11:30:00' }];
-            const sessions = [{ meeting_key: 1, session_type: 'Race', date_start: '2026-03-22T15:00:00', gmt_offset: '03:00:00' }];
+            const sessions = [{ meeting_key: 1, session_name: 'Race', date_start: '2026-03-22T15:00:00', gmt_offset: '03:00:00' }];
 
             mockFetch
                 .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(meetings) })

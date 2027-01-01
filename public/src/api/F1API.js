@@ -31,9 +31,11 @@ export class F1API {
                     // is re-fetched, to find next season's opener. A copy from the
                     // OpenF1 fallback is never fresh: Jolpica is tried again on the
                     // next load (the copy stays a last resort), so a fallback
-                    // schedule doesn't outlive the outage that caused it
+                    // schedule doesn't outlive the outage that caused it. Nor is
+                    // an empty list, which Jolpica serves for a season it has
+                    // not published yet
                     const fresh = now - cachedData.timestamp < getScheduleCacheMs(cachedData.races, now);
-                    if (fresh && cachedData.source !== 'openf1' && !isScheduleOver(cachedData.races, now)) {
+                    if (fresh && cachedData.races.length > 0 && cachedData.source !== 'openf1' && !isScheduleOver(cachedData.races, now)) {
                         return this.useStoredSchedule(cacheKey, cachedData);
                     }
                     expiredCache = cachedData;
@@ -45,9 +47,16 @@ export class F1API {
         }
 
         // Primary source: Jolpica (via the Worker proxy for caching/privacy).
+        let finishedRaces = [];
         try {
             const races = await this.fetchFromJolpica();
-            return this.cacheSchedule(cacheKey, races, 'jolpica');
+            if (races.length > 0 && !isScheduleOver(races)) {
+                return this.cacheSchedule(cacheKey, races, 'jolpica');
+            }
+            // Jolpica can publish a season weeks after the calendar is out (2027
+            // was still empty in January), so see whether OpenF1 has it
+            finishedRaces = races;
+            console.warn('Jolpica has no upcoming F1 season yet, trying OpenF1');
         } catch (jolpicaError) {
             console.warn('Jolpica schedule fetch failed, trying OpenF1 fallback:', jolpicaError);
         }
@@ -55,16 +64,30 @@ export class F1API {
         // Fallback source: OpenF1, called directly from the browser. OpenF1 blocks
         // the Worker's datacenter IPs, so this fetch must originate client-side.
         try {
-            const races = await fetchOpenF1Schedule();
+            const races = await fetchOpenF1Schedule(this.seasonAfter(finishedRaces));
+            if (races.length === 0) throw new Error('OpenF1 has no races for the season');
             return this.cacheSchedule(cacheKey, races, 'openf1');
         } catch (openF1Error) {
             console.error('OpenF1 fallback also failed:', openF1Error);
             // The schedule rarely changes, so an expired copy beats showing nothing.
             // OpenF1 refuses keyless requests during live sessions, so this matters
             // most when Jolpica is also failing mid-session.
-            if (expiredCache) return this.useStoredSchedule(cacheKey, expiredCache);
+            const hasStored = expiredCache !== null && expiredCache.races.length > 0;
+            // The season just finished beats nothing, but not a saved copy of the next one
+            if (finishedRaces.length > 0 && (!hasStored || isScheduleOver(expiredCache.races))) {
+                return this.cacheSchedule(cacheKey, finishedRaces, 'jolpica');
+            }
+            if (hasStored) return this.useStoredSchedule(cacheKey, expiredCache);
             throw new Error('F1_SCHEDULE_UNAVAILABLE:jolpica,openf1:ALL_SOURCES_FAILED');
         }
+    }
+
+    /**
+     * The year after a finished season, or undefined (this year) when there is none.
+     */
+    seasonAfter(finishedRaces) {
+        const year = parseInt(finishedRaces.at(-1)?.date, 10);
+        return Number.isInteger(year) ? year + 1 : undefined;
     }
 
     useStoredSchedule(cacheKey, cachedData) {

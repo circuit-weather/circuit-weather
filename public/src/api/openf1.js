@@ -36,6 +36,10 @@ const OPENF1_CIRCUIT_MAP = {
     65: 'rodriguez',
     14: 'interlagos',
     152: 'las_vegas',
+    153: 'madring',
+    147: 'portimao',
+    59: 'istanbul',
+    12: 'sepang',
     150: 'losail',
     70: 'yas_marina',
 };
@@ -96,7 +100,7 @@ function transformOpenF1(meetings, sessions) {
     const isOn = (item) => item.is_cancelled !== true;
     const raceMeetings = meetings
         .filter(m => isOn(m) && (sessionsByMeeting[m.meeting_key] ?? [])
-            .some(s => s.session_type === 'Race' && isOn(s)))
+            .some(s => s.session_name === 'Race' && isOn(s)))
         .map(m => ({ meeting: m, time: new Date(m.date_start).getTime() }))
         .sort((a, b) => a.time - b.time)
         .map(item => item.meeting);
@@ -120,7 +124,9 @@ function transformOpenF1(meetings, sessions) {
             if (!isOn(s)) continue;
             const dt = openF1ToErgastDateTime(s.date_start, s.gmt_offset);
             if (!dt) continue;
-            switch (s.session_type) {
+            // session_type is only the kind ("Practice", "Qualifying", "Race", the
+            // last also for sprints); session_name says which one it is
+            switch (s.session_name) {
                 case 'Practice 1':        race.FirstPractice    = dt; break;
                 case 'Practice 2':        race.SecondPractice   = dt; break;
                 case 'Practice 3':        race.ThirdPractice    = dt; break;
@@ -140,11 +146,12 @@ function transformOpenF1(meetings, sessions) {
 }
 
 /**
- * Fetch the current season schedule directly from OpenF1 and return it as an
- * array of Ergast-shaped race objects. Throws on any network/HTTP failure.
+ * Fetch a season's schedule (this year's by default) directly from OpenF1 and
+ * return it as an array of Ergast-shaped race objects. Throws on any
+ * network/HTTP failure.
+ * @param {number} [year]
  */
-export async function fetchOpenF1Schedule() {
-    const year = new Date().getFullYear();
+export async function fetchOpenF1Schedule(year = new Date().getFullYear()) {
     const signal = AbortSignal.timeout(OPENF1_TIMEOUT_MS);
     const init = { headers: { Accept: 'application/json' }, signal };
 

@@ -153,9 +153,9 @@ describe('F1API', () => {
             year: 2026,
         }];
         const openF1Sessions = [
-            { meeting_key: 1, session_type: 'Practice 1', date_start: '2026-03-20T11:30:00', gmt_offset: '03:00:00' },
-            { meeting_key: 1, session_type: 'Qualifying', date_start: '2026-03-21T15:00:00', gmt_offset: '03:00:00' },
-            { meeting_key: 1, session_type: 'Race',       date_start: '2026-03-22T15:00:00', gmt_offset: '03:00:00' },
+            { meeting_key: 1, session_name: 'Practice 1', date_start: '2026-03-20T11:30:00', gmt_offset: '03:00:00' },
+            { meeting_key: 1, session_name: 'Qualifying', date_start: '2026-03-21T15:00:00', gmt_offset: '03:00:00' },
+            { meeting_key: 1, session_name: 'Race',       date_start: '2026-03-22T15:00:00', gmt_offset: '03:00:00' },
         ];
         const mockOpenF1Success = () => {
             mockFetch
@@ -210,7 +210,7 @@ describe('F1API', () => {
         it('records scheduleSource as jolpica on the primary path', async () => {
             mockFetch.mockResolvedValueOnce({
                 ok: true,
-                json: () => Promise.resolve({ MRData: { RaceTable: { Races: [] } } }),
+                json: () => Promise.resolve({ MRData: { RaceTable: { Races: [{ round: '1', raceName: 'Test GP' }] } } }),
             });
             await api.getSchedule();
             expect(api.scheduleSource).toBe('jolpica');
@@ -337,26 +337,67 @@ describe('F1API', () => {
             errorSpy.mockRestore();
         });
 
-        it('returns empty array when RaceTable has no Races', async () => {
-            mockFetch.mockResolvedValueOnce({
-                ok: true,
-                json: () => Promise.resolve({
-                    MRData: { RaceTable: {} }
-                }),
+        describe('while Jolpica has no upcoming season', () => {
+            const season = (year, races) => ({ ok: true, json: () => Promise.resolve({ MRData: { RaceTable: { season: String(year), Races: races } } }) });
+            const finale = { round: '23', raceName: 'Abu Dhabi GP', date: '2026-12-06', time: '13:00:00Z' };
+            const meetings = [{ ...openF1Meetings[0], date_start: '2027-03-12T11:30:00+00:00', year: 2027 }];
+            const sessions = [{ meeting_key: 1, session_type: 'Race', session_name: 'Race', date_start: '2027-03-14T15:00:00+00:00' }];
+            const ok = (body) => ({ ok: true, json: () => Promise.resolve(body) });
+            const openF1Urls = () => mockFetch.mock.calls.map(c => c[0]).filter(u => u.includes('openf1'));
+
+            beforeEach(() => {
+                vi.useFakeTimers({ toFake: ['Date'] });
+                vi.setSystemTime(Date.parse('2027-01-02T00:00:00Z'));
+                vi.spyOn(console, 'warn').mockImplementation(() => {});
+                vi.spyOn(console, 'error').mockImplementation(() => {});
             });
 
-            const result = await api.getSchedule();
-            expect(result).toEqual([]);
-        });
+            afterEach(() => vi.useRealTimers());
 
-        it('returns empty array when MRData is missing', async () => {
-            mockFetch.mockResolvedValueOnce({
-                ok: true,
-                json: () => Promise.resolve({}),
+            it("uses OpenF1's calendar when Jolpica's new season is empty", async () => {
+                mockFetch.mockResolvedValueOnce(season(2027, [])).mockResolvedValueOnce(ok(meetings)).mockResolvedValueOnce(ok(sessions));
+                const races = await api.getSchedule();
+                expect(races.map(r => r.date)).toEqual(['2027-03-14']);
+                expect(api.scheduleSource).toBe('openf1');
+                expect(openF1Urls().every(u => u.endsWith('year=2027'))).toBe(true);
             });
 
-            const result = await api.getSchedule();
-            expect(result).toEqual([]);
+            it("asks OpenF1 for next year while Jolpica's current season is the finished one", async () => {
+                vi.setSystemTime(Date.parse('2026-12-20T00:00:00Z'));
+                mockFetch.mockResolvedValueOnce(season(2026, [finale])).mockResolvedValueOnce(season(2027, []))
+                    .mockResolvedValueOnce(ok(meetings)).mockResolvedValueOnce(ok(sessions));
+                expect((await api.getSchedule())[0].date).toBe('2027-03-14');
+                expect(openF1Urls()).toHaveLength(2);
+                expect(openF1Urls().every(u => u.endsWith('year=2027'))).toBe(true);
+            });
+
+            it('keeps the finished season when OpenF1 has no calendar either', async () => {
+                mockFetch.mockResolvedValueOnce(season(2026, [finale])).mockResolvedValueOnce(season(2027, []))
+                    .mockResolvedValueOnce(ok([])).mockResolvedValueOnce(ok([]));
+                expect(await api.getSchedule()).toEqual([finale]);
+                expect(api.scheduleSource).toBe('jolpica');
+            });
+
+            it('prefers a saved copy of the next season to the finished one when OpenF1 fails', async () => {
+                const saved = [{ round: '1', raceName: 'Bahrain Grand Prix', date: '2027-03-14', time: '15:00:00Z' }];
+                SafeStorage.getItem.mockReturnValueOnce(JSON.stringify({ timestamp: Date.now(), races: saved, source: 'openf1' }));
+                mockFetch.mockResolvedValueOnce(season(2026, [finale])).mockResolvedValueOnce(season(2027, []))
+                    .mockResolvedValue({ ok: false, status: 401 });
+                expect(await api.getSchedule()).toEqual(saved);
+                expect(api.scheduleSource).toBe('openf1');
+            });
+
+            it('does not reuse a saved empty schedule', async () => {
+                SafeStorage.getItem.mockReturnValueOnce(JSON.stringify({ timestamp: Date.now(), races: [], source: 'jolpica' }));
+                mockFetch.mockResolvedValueOnce(season(2027, [])).mockResolvedValueOnce(ok(meetings)).mockResolvedValueOnce(ok(sessions));
+                expect(await api.getSchedule()).toHaveLength(1);
+            });
+
+            it('reports an error rather than an empty schedule when nothing has races', async () => {
+                mockFetch.mockResolvedValueOnce(season(2027, [])).mockResolvedValue({ ok: false, status: 401 });
+                await expect(api.getSchedule()).rejects.toThrow('F1_SCHEDULE_UNAVAILABLE');
+                expect(SafeStorage.setItem).not.toHaveBeenCalled();
+            });
         });
 
         it('returns cached data from localStorage if valid', async () => {
