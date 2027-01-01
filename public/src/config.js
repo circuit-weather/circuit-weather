@@ -126,14 +126,17 @@ export const CIRCUIT_MAP = {
     'hungaroring': 'hu-1986',
     'imola': 'it-1953',
     'interlagos': 'br-1940',
+    'istanbul': 'tr-2005',
     'jeddah': 'sa-2021',
     'las_vegas': 'us-2023',
     'losail': 'qa-2004',
+    'madring': 'es-2026',
     'marina_bay': 'sg-2008',
     'miami': 'us-2022',
     'monaco': 'mc-1929',
     'monza': 'it-1922',
     'nurburgring': 'de-1927', // Historic
+    'portimao': 'pt-2008',
     'red_bull_ring': 'at-1969',
     'ricard': 'fr-1969', // Historic
     'rodriguez': 'mx-1962',
@@ -143,6 +146,7 @@ export const CIRCUIT_MAP = {
     'sochi': 'ru-2014', // Historic
     'spa': 'be-1925',
     'suzuka': 'jp-1962',
+    'vegas': 'us-2023', // Jolpica's ID for las_vegas
     'villeneuve': 'ca-1978',
     'yas_marina': 'ae-2009',
     'zandvoort': 'nl-1948'
