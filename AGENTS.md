@@ -85,7 +85,7 @@ circuit-weather/
 │   ├── src/          # Frontend ES modules (no build step)
 │   │   ├── main.js   # Entry point
 │   │   └── ...
-│   ├── theme.js      # Runs first in <head>: theme (FOUC prevention), web font, schedule preload
+│   ├── theme.js      # async in <head>: web font, schedule preload (the theme is set inline in index.html)
 │   ├── favicon.svg
 │   ├── icon-192.png  # PWA icon (192×192)
 │   ├── icon-512.png  # PWA icon (512×512)
@@ -194,6 +194,7 @@ id = "4ea47e6db6454056b9cd687e1bc5e6a2"
 Speed matters most on mobile at a circuit, so nothing may block the first render:
 
 - **No render-blocking scripts.** Mapbox GL JS is preloaded (`fetchpriority="low"`) and run by `MapManager` once the token arrives; Leaflet is only fetched if Mapbox can't be used. The Buy Me a Coffee widget is loaded by `src/ui/BuyMeACoffee.js` after the page has loaded (its `document.writeln` is pointed at the container). The Inter stylesheet is added by `theme.js` (`display=swap`).
+- **Inline theme, by hash.** The theme is set by the one inline `<script>` in `index.html`, right after the `theme-color` meta, so the first paint waits for no request; `theme.js` (web font, schedule preload) is `async`. The CSP allows that script only by its SHA-256 in `script-src`, in both the `<meta>` CSP and `public/_headers`, and never `'unsafe-inline'`. If you change the script, update both hashes: `tests/inline-theme-script.test.js` fails and prints the new one.
 - **Early data.** `index.html` preloads `/api/config` and `/api/radar`; `theme.js` preloads the URL's schedule unless a fresh saved copy exists. The schedule loads in parallel with the map, not after it.
 - **No module waterfall.** Every module imported at startup is a `<link rel="modulepreload">` in `index.html`; `tests/module-preload.test.js` fails if the list drifts from the imports. Non-English locales are dynamic imports (`LOCALE_LOADERS` in `src/i18n/index.js`), loaded only when chosen.
 
