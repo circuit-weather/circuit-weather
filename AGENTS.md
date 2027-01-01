@@ -451,6 +451,12 @@ Each tool has a way to mute a finding:
 
 **Never add, widen or renew any of them unattended.** Add one only when the user has explicitly accepted that specific finding, record why and who decided next to it, and say so in the pull request. Do not weaken the checks either: no `continue-on-error`, no lowering `min-severity` or the query suite, no excluding paths, no changing when they run.
 
+### OpenSSF Scorecard
+
+`.github/workflows/scorecard.yml` runs [OpenSSF Scorecard](https://scorecard.dev) every Monday, and when branch protection changes. It scores the repository's security practices, such as pinned actions, token permissions, branch protection, code review and signed releases. It doesn't run on pull requests and can't block a merge. Its findings appear as code-scanning alerts in the Security tab, and the score is published to the public Scorecard API.
+
+Fix an alert when the fix is a safe change to this repository, such as pinning an action or narrowing a workflow's permissions, and verify it like any other change. Alerts about repository settings (branch protection, required reviews) and about how the project works (signed releases, fuzzing, a security policy) are the user's decision. Don't dismiss an alert or change repository settings without them.
+
 ## Before you start: look at the open pull requests
 
 List the open pull requests and check whether one already touches the file or
