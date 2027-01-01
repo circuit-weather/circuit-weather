@@ -110,12 +110,13 @@ circuit-weather/
 │       └── config.js      # /api/config
 ├── docs/
 │   └── thesportsdb-data-checklist.md # TheSportsDB fields each non-F1 series needs, and how to add a series
-├── .github/workflows/  # CI (tests + coverage), the scans described below, and the Claude Code agent workflow
+├── .github/workflows/  # CI (tests + coverage), Lighthouse, the scans described below, and the Claude Code agent workflow
 ├── tests/              # Unit tests (vitest)
 ├── vitest.config.js    # Test setup and coverage thresholds
 ├── wrangler.toml       # Cloudflare config
 ├── package.json        # Node.js dependencies (pnpm only; pnpm-lock.yaml)
 ├── osv-scanner.toml    # Dependency scan allowlist (user decisions only)
+├── lighthouserc.json   # Lighthouse CI config and score thresholds
 ├── README.md
 └── LICENSE
 ```
@@ -371,6 +372,10 @@ CI (`.github/workflows/ci.yml`) runs `pnpm install --frozen-lockfile` and `pnpm 
 ```bash
 pnpm run test:coverage
 ```
+
+#### Lighthouse
+
+`.github/workflows/lighthouse.yml` runs Lighthouse on every pull request to `main`. Lighthouse CI starts `wrangler dev` itself (config in `lighthouserc.json`) and audits `/` (mobile, three runs, median). No secrets are passed, so the Mapbox map does not load and the scores cover the rest of the page. Scores and Core Web Vitals go to the job summary and the HTML reports to the `lighthouse-reports` artifact. Accessibility and SEO below their thresholds fail the check; performance and best practices only warn, because runner timings are noisy. To reproduce it, stop any `wrangler dev` on port 8787, then run `npx @lhci/cli@0.18.0 collect` and `npx @lhci/cli@0.18.0 assert`. A failing accessibility or SEO score is this pull request's to fix; do not lower a threshold unless the user decides to.
 
 ### Stopping the Dev Server
 

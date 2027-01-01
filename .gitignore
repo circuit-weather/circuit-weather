@@ -159,3 +159,6 @@ vite.config.ts.timestamp-*
 
 # pnpm is the package manager (see packageManager in package.json)
 package-lock.json
+
+# Lighthouse CI output
+.lighthouseci/
