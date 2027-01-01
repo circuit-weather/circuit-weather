@@ -130,6 +130,21 @@ describe('MapWeatherWidget', () => {
         expect(widget._ui.wind).toBeDefined();
     });
 
+    it('keeps the metric list a valid <dl>: plain <div> wrappers holding a <dt> and a <dd>', () => {
+        // A <div> inside a <dl> may not carry a role or an aria-label, or the
+        // list stops being read as term/value pairs (axe: definition-list, dlitem).
+        const dl = widget._div.children.find((c) => c.tagName === 'DL');
+        expect(dl).toBeDefined();
+        expect(dl.children).toHaveLength(4);
+        for (const wrapper of dl.children) {
+            expect(wrapper.tagName).toBe('DIV');
+            expect(wrapper.children.map((c) => c.tagName)).toEqual(['DT', 'DD']);
+            const attrs = wrapper.setAttribute.mock.calls.map(([name]) => name);
+            expect(attrs).not.toContain('role');
+            expect(attrs).not.toContain('aria-label');
+        }
+    });
+
     it('should update with valid weather data', () => {
         const weatherData = {
             current: {

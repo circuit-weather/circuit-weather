@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { SERIES_IDS } from '../public/src/config.js';
 
-// public/theme.js is a classic script that runs in <head>; run the real file
+// public/theme.js is an async classic script in <head>; run the real file.
+// The theme itself is set inline in index.html: see inline-theme-script.test.js
 const source = readFileSync(resolve(process.cwd(), 'public/theme.js'), 'utf8');
 const runThemeScript = () => new Function(source)();
 
@@ -22,10 +23,8 @@ describe('theme.js', () => {
         localStorage.clear();
     });
 
-    it('sets the theme and adds the web font without blocking the page', () => {
-        localStorage.setItem('theme', 'dark');
+    it('adds the web font without blocking the page', () => {
         visit('/');
-        expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
         const font = document.head.querySelector('link[rel="stylesheet"]');
         expect(font.href).toContain('fonts.googleapis.com/css2?family=Inter');
         expect(font.href).toContain('display=swap');
