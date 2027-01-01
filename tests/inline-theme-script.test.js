@@ -10,12 +10,16 @@ import { createHash } from 'node:crypto';
 const html = readFileSync(resolve(process.cwd(), 'public/index.html'), 'utf8');
 const headers = readFileSync(resolve(process.cwd(), 'public/_headers'), 'utf8');
 
-// Classic inline scripts only: not JSON-LD, not external ones
-const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+const doc = new DOMParser().parseFromString(html, 'text/html');
+
+// Executable inline scripts only: not JSON-LD, not external ones
+const inlineScripts = [...doc.querySelectorAll('script:not([src])')]
+    .filter((el) => !el.type || el.type === 'text/javascript')
+    .map((el) => el.textContent);
 const themeScript = inlineScripts.find((s) => s.includes("getItem('theme')"));
 
 const scriptSrc = (csp) => csp.match(/script-src ([^;]*);/)[1].split(/\s+/);
-const metaCsp = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]*)"/)[1];
+const metaCsp = doc.querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
 const headerCsp = headers.match(/Content-Security-Policy: (.*)/)[1];
 
 describe('inline theme script in index.html', () => {
@@ -37,10 +41,13 @@ describe('inline theme script in index.html', () => {
     });
 
     it('runs after the theme-color meta tag, and loads theme.js without blocking', () => {
-        const meta = html.indexOf('<meta name="theme-color"');
-        expect(meta).toBeGreaterThan(-1);
-        expect(html.indexOf(themeScript)).toBeGreaterThan(meta);
-        expect(html).toMatch(/<script src="\/theme\.js" async><\/script>/);
+        const meta = doc.querySelector('meta[name="theme-color"]');
+        const script = [...doc.querySelectorAll('script:not([src])')].find((el) => el.textContent === themeScript);
+        expect(meta.compareDocumentPosition(script) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        const external = doc.querySelector('script[src="/theme.js"]');
+        // jsdom doesn't reflect async/defer as properties, so read the attributes
+        expect(external.hasAttribute('async')).toBe(true);
+        expect(external.hasAttribute('defer')).toBe(false);
     });
 
     describe('behaviour', () => {
